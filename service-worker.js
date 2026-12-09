@@ -9,7 +9,7 @@
  *
  * On version bump, the old cache is purged in 'activate'.
  */
-const VERSION='ptv3-sw-2026-12-09b';
+const VERSION='ptv3-sw-2026-12-09c';
 const SHELL_CACHE='shell-'+VERSION;
 const SHELL_URLS=[
   './portfolio-tracker.html',

@@ -432,14 +432,30 @@
     .mk-add { display:flex; gap:6px; margin-bottom:8px; }
     .mk-add input, .mk-add select { flex:1; min-width:0; background:var(--bg); border:1px solid var(--border); border-radius:var(--rs); color:var(--text); padding:7px 9px; font-size:12px; outline:none; }
     .mk-wl-add { display:flex; gap:6px; margin-bottom:8px; }
+    .mk-fresh { font-size:10px; font-weight:700; padding:2px 7px; border-radius:10px; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:5px; background:rgba(148,163,184,.12); color:var(--muted); }
+    .mk-fresh i { width:6px; height:6px; border-radius:50%; background:currentColor; animation:mkPulse 1.6s infinite; }
+    .mk-fresh-live { background:rgba(34,197,94,.15); color:#4ade80; }
+    .mk-fresh-delayed { background:rgba(245,158,11,.15); color:#fbbf24; }
+    .mk-fresh-stale { background:rgba(245,158,11,.1); color:#fcd34d; }
+    @keyframes mkPulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+    .mk-live-btn i, .mk-live-status i { display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--dim); margin-right:6px; vertical-align:1px; }
+    .mk-live-live i { background:#22c55e; box-shadow:0 0 6px #22c55e; }
+    .mk-live-connecting i { background:#f59e0b; animation:mkPulse 1s infinite; }
+    .mk-live-error i { background:#ef4444; }
+    .mk-live-idle i { background:#64748b; }
+    .mk-live-status { display:flex; align-items:center; font-size:12px; font-weight:600; background:var(--bg); padding:8px 10px; border-radius:var(--rs); }
+    .mk-live-error.mk-live-status { color:#fca5a5; }
+    .mk-dot { display:inline-block; width:6px; height:6px; border-radius:50%; margin-right:5px; vertical-align:1px; }
+    .mk-dot.live { background:#22c55e; }
+    .mk-dot.delayed { background:#f59e0b; }
     .mk-search.mk-search-add { width:auto; flex:1; min-width:0; }
     .mk-search.mk-search-add input { background:var(--bg); font-weight:600; padding-left:28px; }
     .mk-search.mk-search-add .mk-drop { width:100%; min-width:240px; }
     .mk-search-add .mk-drop-row b { min-width:64px!important; }
     .mk-undo { display:flex; align-items:center; gap:6px; font-size:12px; background:rgba(59,130,246,.12); border:1px solid rgba(59,130,246,.3); color:var(--text); border-radius:var(--rs); padding:6px 10px; margin-bottom:8px; }
     .mk-undo button { margin-left:auto; background:none; border:none; color:var(--blue); font-weight:700; cursor:pointer; font-size:12px; }
-    .mk-whead, .mk-wrow { display:grid; grid-template-columns:minmax(0,1fr) 76px 62px 18px; gap:6px; align-items:center; }
-    .mk-wl.editing .mk-whead, .mk-wl.editing .mk-wrow { grid-template-columns:minmax(0,1fr) 76px 86px; }
+    .mk-whead, .mk-wrow { display:grid; grid-template-columns:minmax(0,1fr) 86px 60px 16px; gap:5px; align-items:center; }
+    .mk-wl.editing .mk-whead, .mk-wl.editing .mk-wrow { grid-template-columns:minmax(0,1fr) 86px 86px; }
     .mk-whead { font-size:10px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; padding:0 8px 4px; border-bottom:1px solid var(--border); margin-bottom:4px; }
     .mk-wrow { padding:6px 8px; border-radius:6px; cursor:pointer; font-size:12px; min-height:40px; }
     .mk-wrow:hover { background:rgba(148,163,184,.08); }
@@ -449,7 +465,7 @@
     .mk-wsym-t b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
     .mk-held { color:var(--blue); font-size:8px; }
     .mk-wname { font-size:10px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px; }
-    .mk-wpx { text-align:right; font-variant-numeric:tabular-nums; border-radius:4px; padding:1px 3px; }
+    .mk-wpx { text-align:right; font-variant-numeric:tabular-nums; border-radius:4px; padding:1px 3px; white-space:nowrap; }
     .mk-flash-up { animation:mkFlashUp 1.3s ease-out; }
     .mk-flash-dn { animation:mkFlashDn 1.3s ease-out; }
     @keyframes mkFlashUp { 0%,30% { background:rgba(34,197,94,.45); color:#fff; } 100% { background:transparent; } }
@@ -577,7 +593,7 @@ const { useState, useEffect, useRef, useCallback, useMemo } = React;
 /* ─── constants ─── */
 // VERSION marker — if you don't see this log in the console, the browser
 // is running cached old code. Build timestamp updated on each edit.
-const APP_VERSION='v8.1-2026-12-09';
+const APP_VERSION='v8.2-2026-12-09';
 console.log('%c🚀 Portfolio Tracker '+APP_VERSION,'background:#3b82f6;color:white;padding:4px 10px;border-radius:4px;font-weight:bold;font-size:14px');
 console.log('%cOrigin: '+location.origin+(location.protocol==='file:'?' ⚠️ (use start-portfolio-tracker.bat to run via localhost)':' ✓'),'color:'+(location.protocol==='file:'?'#ef4444':'#22c55e')+';font-weight:bold');
 const STORE='ptv3', STORE_OLD='ptv2';
@@ -924,6 +940,9 @@ async function getPricesViaChart(symbols){
           volume:meta.regularMarketVolume??null,
           hi52:meta.fiftyTwoWeekHigh??null, lo52:meta.fiftyTwoWeekLow??null,
           exchange:meta.fullExchangeName||meta.exchangeName||null, currency:meta.currency||null,
+          tradeTime:meta.regularMarketTime??null,
+          regStart:meta.currentTradingPeriod?.regular?.start??null, regEnd:meta.currentTradingPeriod?.regular?.end??null,
+          delayedBy:Number(meta.exchangeDataDelayedBy)||0,
         }];
       }catch{return null;}
     }));
@@ -5556,6 +5575,8 @@ function mkParse(res, iv){
       symbol:m.symbol, name:m.longName||m.shortName||m.symbol||'',
       exchange:m.fullExchangeName||m.exchangeName||'', currency:m.currency||'',
       type:m.instrumentType||'', price:m.regularMarketPrice, tz:m.exchangeTimezoneName||'',
+      off, tradeTime:m.regularMarketTime??null, delayedBy:Number(m.exchangeDataDelayedBy)||0,
+      session:m.currentTradingPeriod?.regular?{start:m.currentTradingPeriod.regular.start, end:m.currentTradingPeriod.regular.end}:null,
     },
   };
 }
@@ -5752,6 +5773,151 @@ function mkFmtVol(v){
   return String(Math.round(v));
 }
 
+
+/* ── live trade stream (Finnhub WebSocket, optional) ──────────────────────
+   Yahoo is polled; with a free Finnhub API key we also stream every trade
+   for US stocks and crypto so candles, the watchlist and alerts move
+   tick-by-tick. The key is kept in this device's localStorage only (it is
+   not synced to the cloud). Consumers declare the symbols they want with
+   want(id, symbols); trades are batched and delivered ~4×/second. */
+const MK_FH_KEY='ptv3-finnhub-key';
+const MK_FH_MAX=50; // free plan: 50 symbols per connection
+const mkStream={
+  ws:null, status:'off', error:null, wants:new Map(), subs:new Set(), fhToSym:new Map(),
+  listeners:new Set(), statusListeners:new Set(), pending:{}, flushTimer:null,
+  retry:0, retryTimer:null, opened:false, lastTrade:{},
+  key(){ try{ return localStorage.getItem(MK_FH_KEY)||''; }catch{ return ''; } },
+  setKey(k){
+    try{ k?localStorage.setItem(MK_FH_KEY,k):localStorage.removeItem(MK_FH_KEY); }catch{}
+    this._close(); this.retry=0; this.error=null; this._sync();
+  },
+  // Yahoo symbol → Finnhub symbol (null = not on the free real-time feed)
+  toFh(sym){
+    if(!sym || /[\^=]/.test(sym)) return null;          // indices, FX, futures
+    const m=sym.match(/^([A-Z0-9]+)-USDT?$/);
+    if(m) return `BINANCE:${m[1]}USDT`;                 // crypto
+    if(sym.includes('.')) return null;                  // non-US listings (PTT.BK, VOD.L…)
+    return sym.replace('-','.');                        // BRK-B → BRK.B
+  },
+  supports(sym){ return !!this.toFh(sym); },
+  want(id, syms){ this.wants.set(id, syms||[]); this._sync(); },
+  unwant(id){ this.wants.delete(id); this._sync(); },
+  on(cb){ this.listeners.add(cb); return()=>this.listeners.delete(cb); },
+  onStatus(cb){ this.statusListeners.add(cb); return()=>this.statusListeners.delete(cb); },
+  _setStatus(st, err=null){ this.status=st; this.error=err; for(const cb of this.statusListeners){ try{ cb(st,err); }catch{} } },
+  _desired(){
+    const out=new Map();
+    for(const list of this.wants.values()) for(const sym of list){
+      const fh=this.toFh(sym);
+      if(fh && !out.has(fh) && out.size<MK_FH_MAX) out.set(fh, sym);
+    }
+    return out;
+  },
+  _sync(){
+    const key=this.key();
+    const want=this._desired();
+    if(!key){ this._close(); this._setStatus('off'); return; }
+    if(!want.size){ this._close(); this._setStatus('idle'); return; }
+    this.fhToSym=want;
+    if(!this.ws){ this._connect(key); return; }
+    if(this.ws.readyState!==1) return; // onopen will subscribe
+    for(const fh of [...this.subs]) if(!want.has(fh)){ this._send({type:'unsubscribe',symbol:fh}); this.subs.delete(fh); }
+    for(const fh of want.keys()) if(!this.subs.has(fh)){ this._send({type:'subscribe',symbol:fh}); this.subs.add(fh); }
+  },
+  _send(o){ try{ this.ws?.send(JSON.stringify(o)); }catch{} },
+  _connect(key){
+    clearTimeout(this.retryTimer);
+    this._setStatus('connecting');
+    let ws;
+    try{ ws=new WebSocket(`wss://ws.finnhub.io?token=${encodeURIComponent(key)}`); }
+    catch(e){ this._setStatus('error','Could not open the live connection'); return; }
+    this.ws=ws; this.subs=new Set(); this.opened=false;
+    ws.onopen=()=>{
+      if(this.ws!==ws) return;
+      this.opened=true; this.retry=0;
+      this._setStatus('live');
+      this._sync();
+    };
+    ws.onmessage=ev=>{
+      if(this.ws!==ws) return;
+      let msg; try{ msg=JSON.parse(ev.data); }catch{ return; }
+      if(msg.type==='trade' && Array.isArray(msg.data)){
+        for(const d of msg.data){
+          const sym=this.fhToSym.get(d.s);
+          if(!sym || !(d.p>0)) continue;
+          const pd=this.pending[sym];
+          if(!pd) this.pending[sym]={open:d.p, high:d.p, low:d.p, price:d.p, t:d.t, v:d.v||0};
+          else { pd.high=Math.max(pd.high,d.p); pd.low=Math.min(pd.low,d.p); pd.price=d.p; pd.t=Math.max(pd.t,d.t); pd.v+=d.v||0; }
+          this.lastTrade[sym]=Date.now();
+        }
+        if(!this.flushTimer) this.flushTimer=setTimeout(()=>this._flush(),250);
+      } else if(msg.type==='error'){
+        this._setStatus('error', msg.msg||'Live data error');
+      }
+    };
+    ws.onclose=()=>{
+      if(this.ws!==ws) return;
+      this.ws=null; this.subs=new Set();
+      // Never opened three times in a row → almost always a bad key
+      if(!this.opened && this.retry>=2){ this._setStatus('error','Could not connect — check your Finnhub API key'); }
+      else this._setStatus('connecting');
+      const wait=Math.min(30000,1000*2**this.retry++);
+      this.retryTimer=setTimeout(()=>{ if(!this.ws) this._sync(); }, wait);
+    };
+  },
+  _flush(){
+    this.flushTimer=null;
+    const batch=this.pending; this.pending={};
+    if(!Object.keys(batch).length) return;
+    for(const cb of this.listeners){ try{ cb(batch); }catch(e){ console.warn('[Live]',e); } }
+  },
+  _close(){
+    clearTimeout(this.retryTimer);
+    const ws=this.ws; this.ws=null; this.subs=new Set();
+    if(ws){ try{ ws.close(); }catch{} }
+  },
+  isLive(sym){ return this.status==='live' && this.supports(sym); },
+};
+// Mobile browsers kill sockets in the background — reconnect on return
+if(typeof document!=='undefined') document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible' && !mkStream.ws && mkStream.key()){ mkStream.retry=0; mkStream._sync(); }
+});
+function useMkStreamStatus(){
+  const[st,setSt]=useState({status:mkStream.status, error:mkStream.error});
+  useEffect(()=>mkStream.onStatus((status,error)=>setSt({status,error})),[]);
+  return st;
+}
+// Check a Finnhub key with one REST call (through our proxy). true / false / null (unknown)
+async function mkCheckFinnhubKey(key){
+  const url=`https://finnhub.io/api/v1/quote?symbol=AAPL&token=${encodeURIComponent(key)}`;
+  try{
+    const prox=proxyWrap(url);
+    const r=await fetch(prox||url,{cache:'no-store'});
+    if(r.status===401||r.status===403) return false;
+    if(!r.ok) return null;
+    const j=await r.json();
+    return typeof j?.c==='number';
+  }catch{ return null; }
+}
+// Freshness label for a symbol: live stream / Yahoo-reported delay / last update age
+function mkFreshness(sym, q, streamStatus){
+  const now=Date.now()/1000;
+  const inSession=q?.regStart&&q?.regEnd?(now>=q.regStart&&now<q.regEnd):null;
+  if(streamStatus==='live' && mkStream.supports(sym)){
+    const lt=mkStream.lastTrade[sym];
+    if(lt && Date.now()-lt<5*60e3) return{kind:'live', label:'Live', tip:'Streaming every trade (Finnhub)'};
+    if(inSession===false) return{kind:'closed', label:'Market closed', tip:'Live feed connected — waiting for the next trade'};
+    return{kind:'live', label:'Live', tip:'Live feed connected — waiting for the next trade'};
+  }
+  if(q?.delayedBy>0) return{kind:'delayed', label:`Delayed ${q.delayedBy}m`, tip:`The exchange delays this data by ${q.delayedBy} minutes`};
+  if(inSession===false) return{kind:'closed', label:'Market closed', tip:'Showing the last close'};
+  if(q?.tradeTime && inSession){
+    const ago=Math.round((now-q.tradeTime)/60);
+    if(ago>=3) return{kind:'stale', label:`Last trade ${ago}m ago`, tip:'The newest price Yahoo has is this old (the data may be delayed)'};
+  }
+  return{kind:'poll', label:'Updates every minute', tip:'Prices are polled from Yahoo'};
+}
+
 /* ── chart engine (imperative wrapper around lightweight-charts) ──────── */
 class MkChart{
   constructor(el,L){
@@ -5835,8 +6001,8 @@ class MkChart{
     const L=this.L, ch=this.chart;
     this.st=st;
     const bars=st.bars||[];
-    this.bars=bars;
-    this.idxByTime=new Map(bars.map((b,i)=>[b.time,i]));
+    this.bars=bars.slice(); // own copy: live ticks append/replace without touching React state
+    this.idxByTime=new Map(this.bars.map((b,i)=>[b.time,i]));
     for(const s of this.series.values()) s.used=false;
     for(const pl of this.plines){ try{ pl.series.removePriceLine(pl.line); }catch{} }
     this.plines=[];
@@ -5870,7 +6036,8 @@ class MkChart{
         ? {upColor:'rgba(0,0,0,0)', downColor:MK_DN, borderUpColor:MK_UP, borderDownColor:MK_DN, wickUpColor:MK_UP, wickDownColor:MK_DN}
         : {upColor:MK_UP, downColor:MK_DN, borderUpColor:MK_UP, borderDownColor:MK_DN, wickUpColor:MK_UP, wickDownColor:MK_DN};
       main=this._ensure('main','Candlestick',{...o, priceFormat:pf},'main');
-      main.setData(t==='heikin'?mkHeikin(bars):bars);
+      this.ha=t==='heikin'?mkHeikin(bars):null;
+      main.setData(this.ha||bars);
     }
     this.main=main;
     ch.priceScale('right',0).applyOptions({mode:st.log?1:0, scaleMargins:{top:0.08, bottom:hasVol?0.2:0.06}});
@@ -5986,6 +6153,50 @@ class MkChart{
       ch.timeScale().setVisibleLogicalRange({from:Math.max(-5,n-(st.iv.intraday?200:170)), to:n+8});
     }
     this._emitLegend(this._lastLegendIdx);
+  }
+  // Apply a batch of streamed trades {open,high,low,close→price,t(ms),v} to
+  // the newest candle (or open a new one) without a full re-render. Indicators
+  // catch up on the next poll. Trades outside the regular session are ignored
+  // so live candles match Yahoo's regular-hours bars.
+  liveTick(tk){
+    const st=this.st, b=this.bars;
+    if(!st || !b.length || !this.main) return;
+    const sec=Math.floor(tk.t/1000), ses=st.session;
+    if(ses && (sec<ses.start || sec>=ses.end)) return;
+    const iv=st.iv, last=b[b.length-1], lt=sec+(st.off||0);
+    let time;
+    if(!iv.intraday){
+      time=Math.floor(lt/86400)*86400;
+      if(iv.bucket==='week') time=mkWeekStart(time);
+      if(iv.bucket==='month') time=mkMonthStart(time);
+    } else {
+      if(lt<last.time) return;
+      const step={'1m':60,'5m':300,'15m':900,'30m':1800,'60m':3600}[iv.yi]||60;
+      time=last.time+Math.floor((lt-last.time)/step)*step;
+      if(iv.agg && Math.floor(time/(iv.agg*3600))===Math.floor(last.time/(iv.agg*3600))) time=last.time;
+    }
+    if(time<last.time) return;
+    let bar;
+    if(time===last.time){
+      bar={...last, close:tk.price, high:Math.max(last.high,tk.high), low:Math.min(last.low,tk.low), volume:(last.volume||0)+(tk.v||0)};
+      b[b.length-1]=bar;
+    } else {
+      bar={time, open:tk.open, high:tk.high, low:tk.low, close:tk.price, volume:tk.v||0};
+      b.push(bar); this.idxByTime.set(time,b.length-1);
+    }
+    const t=st.chartType;
+    try{
+      if(t==='line'||t==='area') this.main.update({time, value:bar.close});
+      else if(t==='heikin' && this.ha){
+        const i=b.length-1, p=this.ha[i-1];
+        const c=(bar.open+bar.high+bar.low+bar.close)/4, o=p?(p.open+p.close)/2:(bar.open+bar.close)/2;
+        this.ha[i]={time, open:o, high:Math.max(bar.high,o,c), low:Math.min(bar.low,o,c), close:c};
+        this.main.update(this.ha[i]);
+      } else this.main.update(bar);
+      const vol=this.series.get('vol|Histogram');
+      if(vol) vol.api.update({time, value:bar.volume, color:bar.close>=bar.open?'rgba(34,197,94,.32)':'rgba(239,68,68,.32)'});
+    }catch(e){ console.warn('[Live] chart update',e); }
+    if(this._lastLegendIdx==null) this._emitLegend(null);
   }
   setTool(tool){
     this.tool=tool;
@@ -6465,7 +6676,10 @@ function MkWatchlist({watch, held, quotes, prices, symbol, onPick, onUpdate, toa
           <div className="mk-wsym-t"><b>{s}</b>{positions?.[s] && <span className="mk-held" title="In your portfolio">●</span>}</div>
           {name && <div className="mk-wname">{name}</div>}
         </div>
-        <span key={f?.n||0} className={`mk-wpx${f?' mk-flash-'+f.dir:''}`}>{q?.price!=null?mkFmt(q.price,d):'—'}</span>
+        <span key={f?.n||0} className={`mk-wpx${f?' mk-flash-'+f.dir:''}`}>
+          {q?.liveAt && Date.now()-q.liveAt<120e3 ? <i className="mk-dot live" title="Live"/> : (q?.delayedBy>0 ? <i className="mk-dot delayed" title={`Delayed ${q.delayedBy} min`}/> : null)}
+          {q?.price!=null?mkFmt(q.price,d):'—'}
+        </span>
         {edit ? (
           <span className="mk-wedit" onClick={e=>e.stopPropagation()}>
             {removable && <>
@@ -6508,6 +6722,51 @@ function MkWatchlist({watch, held, quotes, prices, symbol, onPick, onUpdate, toa
       {held.map((s,i)=>row(s,false,i))}
       <MkDetails symbol={symbol} q={quoteOf(symbol)} meta={meta} position={positions?.[symbol]} livePrice={livePrice}/>
       <div className="mk-note">Quotes refresh every minute while this page is open.</div>
+    </div>
+  );
+}
+
+
+function MkLiveDialog({stream, onClose, toast}){
+  const[key,setKey]=useState(mkStream.key());
+  const[checking,setChecking]=useState(false);
+  const has=!!mkStream.key();
+  async function save(){
+    const k=key.trim();
+    if(!k) return;
+    setChecking(true);
+    const ok=await mkCheckFinnhubKey(k);
+    setChecking(false);
+    if(ok===false){ toast?.('Finnhub rejected that key — check it and try again','err'); return; }
+    mkStream.setKey(k);
+    toast?.(ok?'Live data on — streaming trades':'Key saved — connecting to live data','ok');
+  }
+  const stLabel={off:'Off', idle:'On — nothing to stream', connecting:'Connecting…', live:'Connected', error:stream.error||'Error'}[stream.status]||stream.status;
+  return(
+    <div className="modal-bg" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal" style={{maxWidth:520}}>
+        <div className="mh"><div className="mt">⚡ Real-time data</div><button className="mx" onClick={onClose}>✕</button></div>
+        <div className={`mk-live-status mk-live-${stream.status}`}><i/>{stLabel}</div>
+        <p style={{fontSize:12,color:'var(--muted)',lineHeight:1.55,margin:'12px 0'}}>
+          Without this, prices come from Yahoo every 15–60 seconds. With a free <b>Finnhub</b> API key,
+          every trade streams in as it happens: the newest candle, watchlist and price alerts update instantly.
+        </p>
+        <ol style={{fontSize:12,color:'var(--muted)',lineHeight:1.7,paddingLeft:18,margin:'0 0 12px'}}>
+          <li>Create a free account at <a href="https://finnhub.io/register" target="_blank" rel="noopener" style={{color:'var(--blue)'}}>finnhub.io</a></li>
+          <li>Copy the API key from your Finnhub dashboard</li>
+          <li>Paste it below</li>
+        </ol>
+        <div style={{display:'flex',gap:6}}>
+          <input type="password" value={key} onChange={e=>setKey(e.target.value)} placeholder="Finnhub API key" autoComplete="off" spellCheck={false} onKeyDown={e=>e.key==='Enter'&&save()}/>
+          <button className="btn btn-primary btn-sm" disabled={!key.trim()||checking} onClick={save}>{checking?'Checking…':'Save'}</button>
+          {has && <button className="btn btn-ghost btn-sm" onClick={()=>{ mkStream.setKey(''); setKey(''); toast?.('Live data off'); }}>Turn off</button>}
+        </div>
+        <div className="mk-note" style={{marginTop:12}}>
+          Covers US stocks &amp; ETFs and crypto (shown via Binance USDT pairs), up to {MK_FH_MAX} symbols. Indices (^GSPC), forex and non-US listings
+          stay on Yahoo. Live candles follow regular trading hours. The key is stored only on this device, not synced, so enter it on each device.
+          Finnhub's free plan allows one live connection, so a second device or tab may take over the stream.
+        </div>
+      </div>
     </div>
   );
 }
@@ -6576,7 +6835,7 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
         const tail=await mkFetchBars(symbol, iv, true);
         setRes(prev=>{
           if(!prev || prev.key!==loadKey) return prev;
-          const nr={...prev, bars:mkMerge(prev.bars, tail.bars), meta:{...prev.meta, price:tail.meta.price??prev.meta.price}};
+          const nr={...prev, bars:mkMerge(prev.bars, tail.bars), meta:{...prev.meta, price:tail.meta.price??prev.meta.price, tradeTime:tail.meta.tradeTime??prev.meta.tradeTime, session:tail.meta.session||prev.meta.session}};
           _mkBarCache.set(loadKey,{at:Date.now(), res:nr});
           return nr;
         });
@@ -6622,6 +6881,7 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
     c.render({
       bars:res?.bars||[], divs:res?.divs, splits:res?.splits, iv,
       chartType:lay.chartType, volume:lay.volume!==false, log:!!lay.log, showEvents:lay.events!==false,
+      off:res?.meta?.off||0, session:res?.meta?.session||null,
       indicators:lay.indicators||[], drawings, alerts:chartAlerts, selectedId:selected,
       fitKey:res?`${res.key}:${res.fit}`:null,
     });
@@ -6638,7 +6898,17 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
       if(document.visibilityState!=='visible') return;
       const q=await getPricesViaChart(quoteSyms);
       if(dead || !Object.keys(q).length) return;
-      quotesRef.current={...quotesRef.current, ...q};
+      // Don't let a (possibly older) polled price overwrite a fresher streamed one
+      const merged={...quotesRef.current};
+      for(const [k,v] of Object.entries(q)){
+        const cur=merged[k];
+        if(cur?.liveAt && Date.now()-cur.liveAt<90e3){
+          const pc=v.prevClose??cur.prevClose;
+          merged[k]={...v, price:cur.price, liveAt:cur.liveAt, change:pc!=null?cur.price-pc:v.change, pct:pc?(cur.price-pc)/pc*100:v.pct,
+            dayHigh:Math.max(v.dayHigh??-Infinity,cur.dayHigh??-Infinity), dayLow:Math.min(v.dayLow??Infinity,cur.dayLow??Infinity)};
+        } else merged[k]=v;
+      }
+      quotesRef.current=merged;
       setQuotes(quotesRef.current);
       onQuotes?.(q);
     }
@@ -6647,6 +6917,37 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
     return()=>{ dead=true; clearInterval(t); };
     // eslint-disable-next-line
   },[quoteKey]);
+
+  // Live stream: subscribe to everything on screen; apply trades to the
+  // candle + watchlist as they arrive
+  const stream=useMkStreamStatus();
+  useEffect(()=>{ mkStream.want('markets', quoteSyms); },[quoteKey]);
+  useEffect(()=>()=>mkStream.unwant('markets'),[]);
+  const liveRef=useRef({}); liveRef.current={symbol, loadKey, resKey:res?.key};
+  const quoteFlush=useRef(null);
+  useEffect(()=>mkStream.on(batch=>{
+    const L=liveRef.current;
+    if(batch[L.symbol] && L.resKey===L.loadKey) chartRef.current?.liveTick(batch[L.symbol]);
+    const now=Date.now()/1000;
+    let changed=false;
+    const next={...quotesRef.current};
+    for(const [sym,tk] of Object.entries(batch)){
+      const q=next[sym];
+      if(q?.regStart && q?.regEnd && (tk.t/1000<q.regStart || tk.t/1000>=q.regEnd)) continue; // regular session only
+      const pc=q?.prevClose;
+      next[sym]={...(q||{}), price:tk.price, change:pc!=null?tk.price-pc:q?.change, pct:pc?(tk.price-pc)/pc*100:q?.pct, liveAt:Date.now(), tradeTime:Math.floor(tk.t/1000),
+        dayHigh:q?.dayHigh!=null?Math.max(q.dayHigh,tk.high):q?.dayHigh, dayLow:q?.dayLow!=null?Math.min(q.dayLow,tk.low):q?.dayLow};
+      changed=true;
+    }
+    if(!changed) return;
+    quotesRef.current=next;
+    if(!quoteFlush.current) quoteFlush.current=setTimeout(()=>{ quoteFlush.current=null; setQuotes(quotesRef.current); },1000);
+  }),[]);
+  useEffect(()=>()=>clearTimeout(quoteFlush.current),[]);
+  const[showLive,setShowLive]=useState(false);
+  // Re-render the freshness badge every 30s so "x min ago" stays honest
+  const[,setClock]=useState(0);
+  useEffect(()=>{ const t=setInterval(()=>setClock(c=>c+1),30e3); return()=>clearInterval(t); },[]);
 
   function addAlert(price, cond, note=''){
     const p=Number(price);
@@ -6711,7 +7012,8 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
   const bars=res?.bars||[];
   const lastBar=bars[bars.length-1];
   const q=quotes[symbol]||prices?.[symbol];
-  const lastPrice=iv.intraday?(lastBar?.close??q?.price):(q?.price??lastBar?.close);
+  const lastPrice=(q?.liveAt && Date.now()-q.liveAt<90e3)?q.price:(iv.intraday?(lastBar?.close??q?.price):(q?.price??lastBar?.close));
+  const fresh=mkFreshness(symbol, {...(q||{}), delayedBy:q?.delayedBy||res?.meta?.delayedBy, tradeTime:q?.tradeTime??res?.meta?.tradeTime, regStart:q?.regStart??res?.meta?.session?.start, regEnd:q?.regEnd??res?.meta?.session?.end}, stream.status);
   const dayPct=q?.pct;
   const digits=mkDigits(lastPrice);
   const toolHint=tool==='hline'?'Click to place a horizontal line'
@@ -6737,6 +7039,7 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
           {MK_CHART_TYPES.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}
         </select>
         <button className="mk-btn" onClick={()=>setShowInd(true)} title="Indicators">ƒx Indicators</button>
+        <button className={`mk-btn mk-live-btn mk-live-${stream.status}`} onClick={()=>setShowLive(true)} title="Real-time data settings"><i/>Live</button>
         <button className={`mk-btn${lay.log?' on':''}`} onClick={()=>setLay({log:!lay.log})} title="Logarithmic price scale">Log</button>
         <button className="mk-btn" onClick={()=>chartRef.current?.resetView()} title="Reset view">⟲</button>
         <button className="mk-btn" onClick={()=>chartRef.current?.fit()} title="Show all history">↔</button>
@@ -6752,6 +7055,7 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
             <span className="mk-head-name">{res?.meta?.name && res.meta.name!==symbol?res.meta.name:''}{res?.meta?.exchange?` · ${res.meta.exchange}`:''}{res?.meta?.currency?` · ${res.meta.currency}`:''}</span>
             {lastPrice!=null && <b style={{fontSize:15,marginLeft:'auto'}}>{mkFmt(lastPrice,digits)}</b>}
             {dayPct!=null && <span style={{fontWeight:700,fontSize:12,color:dayPct>=0?MK_UP:MK_DN}}>{dayPct>=0?'+':''}{dayPct.toFixed(2)}%</span>}
+            <span className={`mk-fresh mk-fresh-${fresh.kind}`} title={fresh.tip} onClick={()=>setShowLive(true)}>{fresh.kind==='live'&&<i/>}{fresh.label}</span>
             {!watch.includes(symbol) && <button className="mk-btn" style={{padding:'2px 8px'}} onClick={()=>onUpdate(mm=>({...mm, watchlist:[...(mm.watchlist||[]), symbol]}))} title="Add to watchlist">＋ Watch</button>}
           </div>
           <div className="mk-chartwrap">
@@ -6790,7 +7094,7 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
             {curSide==='watch' && (
               <MkWatchlist watch={watch} held={heldOnly} quotes={quotes} prices={prices} symbol={symbol}
                 onPick={pickSymbol} onUpdate={onUpdate} toast={toast} positions={positions}
-                meta={res?.meta} livePrice={iv.intraday?lastBar?.close:undefined}/>
+                meta={res?.meta} livePrice={lastPrice}/>
             )}
             {curSide==='alerts' && (
               <>
@@ -6859,6 +7163,7 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
         </div>
       </div>
       {showInd && <MkIndicatorDialog layout={lay} onChange={setLay} onClose={()=>setShowInd(false)}/>}
+      {showLive && <MkLiveDialog stream={stream} onClose={()=>setShowLive(false)} toast={toast}/>}
     </div>
   );
 }
@@ -7312,6 +7617,14 @@ function App(){
     const t=setInterval(tick,3*60*1000);
     return()=>{ clearTimeout(first); clearInterval(t); };
   },[armedAlertSyms, tab, evaluateMarketAlerts]);
+
+  // Real-time alerts: when live data is on, armed alert symbols are streamed
+  // and checked on every trade (any tab, while the app is open)
+  useEffect(()=>{ mkStream.want('alerts', armedAlertSyms?armedAlertSyms.split(','):[]); },[armedAlertSyms]);
+  useEffect(()=>mkStream.on(batch=>{
+    const q={}; for(const [k,v] of Object.entries(batch)) q[k]={price:v.price};
+    evaluateMarketAlerts(q);
+  }),[evaluateMarketAlerts]);
 
   // Live indicator: is a background news fetch currently running?
   const[newsFetching,setNewsFetching]=useState(false);
