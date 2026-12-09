@@ -189,7 +189,9 @@
   </script>
   <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
   <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <!-- Pinned to Babel 7: Babel 8 (npm "latest" since 2026) defaults JSX to the
+       automatic runtime, which emits import statements and white-screens the app. -->
+  <script src="https://unpkg.com/@babel/standalone@7/babel.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 
   <script type="module">
@@ -243,7 +245,7 @@
     .nav-badge-spin { background:rgba(59,130,246,.2); color:var(--blue); display:inline-block; animation:spin 1.2s linear infinite; padding:2px 6px; font-size:11px; }
 
     /* Main */
-    .main { margin-left:220px; flex:1; padding:28px; min-height:100vh; }
+    .main { margin-left:220px; flex:1; padding:28px; min-height:100vh; min-width:0; }
     .ph { margin-bottom:22px; }
     .pt { font-size:22px; font-weight:700; }
     .ps { color:var(--muted); font-size:13px; margin-top:4px; display:flex; align-items:center; gap:8px; }
@@ -380,6 +382,93 @@
     .set-title { font-size:14px; font-weight:500; }
     .set-sub { font-size:12px; color:var(--dim); margin-top:2px; }
     ::-webkit-scrollbar { width:5px; } ::-webkit-scrollbar-track { background:transparent; } ::-webkit-scrollbar-thumb { background:var(--border); border-radius:3px; }
+
+    /* Markets (charting terminal) */
+    .mk { display:flex; flex-direction:column; gap:8px; height:calc(100vh - 56px); min-height:520px; min-width:0; }
+    .mk-top { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .mk-ctrls { display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; }
+    .mk-ctrls > * { flex-shrink:0; }
+    .mk-search { position:relative; width:200px; flex-shrink:0; }
+    .mk-search input { width:100%; background:var(--bg2); border:1px solid var(--border); border-radius:var(--rs); padding:7px 10px 7px 30px; color:var(--text); font-size:13px; font-weight:700; outline:none; text-transform:uppercase; }
+    .mk-search input:focus { border-color:var(--blue); }
+    .mk-search-i { position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; opacity:.6; pointer-events:none; }
+    .mk-drop { position:absolute; top:calc(100% + 4px); left:0; width:min(440px,92vw); background:var(--bg2); border:1px solid var(--border); border-radius:var(--rs); z-index:320; box-shadow:0 10px 30px rgba(0,0,0,.5); max-height:340px; overflow-y:auto; }
+    .mk-drop-row { display:flex; gap:10px; align-items:center; padding:8px 12px; font-size:12px; cursor:pointer; }
+    .mk-drop-row.on { background:rgba(59,130,246,.15); }
+    .mk-seg { display:flex; background:var(--bg2); border:1px solid var(--border); border-radius:var(--rs); overflow:hidden; }
+    .mk-seg button { background:none; border:none; color:var(--muted); padding:6px 9px; font-size:12px; font-weight:600; cursor:pointer; }
+    .mk-seg button:hover { color:var(--text); }
+    .mk-seg button.on { background:rgba(59,130,246,.2); color:var(--blue); }
+    .mk-sel { width:auto; background:var(--bg2); border:1px solid var(--border); border-radius:var(--rs); color:var(--text); padding:6px 8px; font-size:12px; }
+    .mk-btn { background:var(--bg2); border:1px solid var(--border); border-radius:var(--rs); color:var(--muted); padding:6px 10px; font-size:12px; font-weight:600; cursor:pointer; white-space:nowrap; }
+    .mk-btn:hover { color:var(--text); }
+    .mk-btn.on { color:var(--blue); border-color:var(--blue); background:rgba(59,130,246,.12); }
+    .mk-body { display:flex; gap:10px; flex:1; min-height:0; }
+    .mk-chartcol { flex:1; min-width:0; display:flex; flex-direction:column; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); overflow:hidden; }
+    .mk-head { display:flex; align-items:baseline; gap:10px; padding:8px 12px; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .mk-head-name { font-size:12px; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:50%; }
+    .mk-chartwrap { position:relative; flex:1; min-height:0; display:flex; }
+    .mk-tools { width:38px; flex-shrink:0; border-right:1px solid var(--border); display:flex; flex-direction:column; align-items:center; padding:6px 0; gap:3px; }
+    .mk-tool { width:30px; height:30px; border-radius:6px; border:none; background:none; color:var(--muted); cursor:pointer; font-size:15px; display:flex; align-items:center; justify-content:center; }
+    .mk-tool:hover:not(:disabled) { background:rgba(148,163,184,.12); color:var(--text); }
+    .mk-tool.on { background:rgba(59,130,246,.22); color:var(--blue); }
+    .mk-tool:disabled { opacity:.3; cursor:default; }
+    .mk-canvas { position:relative; flex:1; min-width:0; overflow:hidden; }
+    .mk-legend { position:absolute; left:8px; z-index:5; pointer-events:none; font-size:11px; color:var(--muted); display:flex; flex-direction:column; gap:1px; max-width:calc(100% - 90px); }
+    .mk-lg-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; text-shadow:0 0 3px #0f172a,0 0 3px #0f172a; }
+    .mk-lg-name { pointer-events:auto; cursor:pointer; font-weight:600; }
+    .mk-lg-btns { display:none; gap:2px; pointer-events:auto; }
+    .mk-lg-row:hover .mk-lg-btns { display:inline-flex; }
+    .mk-lg-btns button { background:rgba(30,41,59,.9); border:1px solid var(--border); color:var(--muted); border-radius:4px; font-size:10px; cursor:pointer; padding:0 4px; line-height:15px; }
+    @media (hover:none) { .mk-lg-btns { display:inline-flex; } }
+    .mk-hint { position:absolute; left:50%; bottom:34px; transform:translateX(-50%); background:rgba(59,130,246,.92); color:#fff; font-size:12px; font-weight:600; padding:5px 12px; border-radius:20px; z-index:6; pointer-events:none; white-space:nowrap; }
+    .mk-over { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:8px; color:var(--muted); font-size:13px; background:rgba(15,23,42,.6); z-index:7; text-align:center; padding:20px; }
+    .mk-side { width:300px; flex-shrink:0; background:var(--bg2); border:1px solid var(--border); border-radius:var(--r); display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+    .mk-tabs { display:flex; border-bottom:1px solid var(--border); }
+    .mk-tabs button { flex:1; background:none; border:none; color:var(--muted); padding:10px 4px; font-size:12px; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; }
+    .mk-tabs button.on { color:var(--blue); border-bottom-color:var(--blue); }
+    .mk-sidebody { flex:1; overflow-y:auto; padding:10px; }
+    .mk-add { display:flex; gap:6px; margin-bottom:8px; }
+    .mk-add input, .mk-add select { flex:1; min-width:0; background:var(--bg); border:1px solid var(--border); border-radius:var(--rs); color:var(--text); padding:7px 9px; font-size:12px; outline:none; }
+    .mk-wrow { display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; cursor:pointer; font-size:12px; }
+    .mk-wrow:hover { background:rgba(148,163,184,.08); }
+    .mk-wrow.on { background:rgba(59,130,246,.14); }
+    .mk-wsym { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+    .mk-wpx { font-variant-numeric:tabular-nums; }
+    .mk-wpct { width:62px; text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+    .mk-x { background:none; border:none; color:var(--dim); cursor:pointer; font-size:11px; padding:0 2px; visibility:hidden; }
+    .mk-wrow:hover .mk-x { visibility:visible; }
+    @media (hover:none) { .mk-x { visibility:visible; } }
+    .mk-arow { background:var(--bg); border:1px solid transparent; border-radius:var(--rs); padding:8px 10px; margin-bottom:6px; font-size:12px; cursor:pointer; }
+    .mk-arow.cur { border-color:rgba(245,158,11,.25); }
+    .mk-arow.sel { border-color:var(--blue); }
+    .mk-sec { font-size:10px; font-weight:800; color:var(--dim); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
+    .mk-note { font-size:10px; color:var(--dim); margin:10px 2px; line-height:1.45; }
+    .mk-empty { font-size:12px; color:var(--dim); padding:14px 4px; text-align:center; }
+    .mk-check { display:flex; align-items:center; gap:8px; font-size:12px; color:var(--text); margin-bottom:6px; text-transform:none; letter-spacing:0; font-weight:500; cursor:pointer; }
+    .mk-check input { width:15px; height:15px; margin:0; }
+    .mk-ind-row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; background:var(--bg); border-radius:var(--rs); padding:8px 10px; margin-bottom:6px; font-size:12px; }
+    .mk-ind-row input[type=color] { width:24px; height:24px; padding:0; border:none; background:none; cursor:pointer; }
+    .mk-param { display:flex; align-items:center; gap:4px; font-size:11px; color:var(--muted); text-transform:none; letter-spacing:0; font-weight:500; margin:0; }
+    .mk-param input { width:58px; padding:4px 6px; font-size:12px; }
+    .mk-full { position:fixed; inset:0; z-index:300; height:auto!important; background:var(--bg); padding:calc(8px + env(safe-area-inset-top,0px)) 8px calc(8px + env(safe-area-inset-bottom,0px)); }
+    .mk-full .mk-side { display:none; }
+    @media (max-width:1100px) {
+      .mk { height:auto; }
+      .mk-body { flex-direction:column; }
+      .mk-chartcol { height:68vh; min-height:380px; flex:none; }
+      .mk-full .mk-chartcol { height:auto; flex:1; }
+      .mk-full .mk-body { flex:1; }
+      .mk-side { width:auto; max-height:none; }
+    }
+    @media (max-width:720px) {
+      .mk-search { width:100%; }
+      .mk-ctrls { flex-wrap:nowrap; overflow-x:auto; width:100%; padding-bottom:2px; scrollbar-width:none; }
+      .mk-ctrls::-webkit-scrollbar { display:none; }
+      .mk-seg button { padding:6px 8px; }
+      .mk-chartcol { height:62vh; }
+      .mk-head-name { max-width:100%; order:5; flex-basis:100%; }
+    }
     @media(max-width:900px) { .stats{grid-template-columns:1fr 1fr;} .charts-grid{grid-template-columns:1fr;} }
     @media(max-width:720px) {
       /* Sidebar collapses to icon-only column on tablet */
@@ -445,7 +534,7 @@ const { useState, useEffect, useRef, useCallback, useMemo } = React;
 /* ─── constants ─── */
 // VERSION marker — if you don't see this log in the console, the browser
 // is running cached old code. Build timestamp updated on each edit.
-const APP_VERSION='v7.15-2026-06-07';
+const APP_VERSION='v8.0-2026-12-09';
 console.log('%c🚀 Portfolio Tracker '+APP_VERSION,'background:#3b82f6;color:white;padding:4px 10px;border-radius:4px;font-weight:bold;font-size:14px');
 console.log('%cOrigin: '+location.origin+(location.protocol==='file:'?' ⚠️ (use start-portfolio-tracker.bat to run via localhost)':' ✓'),'color:'+(location.protocol==='file:'?'#ef4444':'#22c55e')+';font-weight:bold');
 const STORE='ptv3', STORE_OLD='ptv2';
@@ -3510,7 +3599,7 @@ function AllocationDonuts({rows, totalVal}){
 }
 
 /* ─── Holdings page ─── */
-function HoldingsPage({portfolio,prices,loading,onAdd,onImportBulk,onAddTrade,onAddDividend,onDeleteTrade,onDeleteDividend,onDeleteHolding,onRefresh,onSetPhoto,onSetTags,onSetTarget,onUpdateHolding}){
+function HoldingsPage({portfolio,prices,loading,onAdd,onImportBulk,onAddTrade,onAddDividend,onDeleteTrade,onDeleteDividend,onDeleteHolding,onRefresh,onSetPhoto,onSetTags,onSetTarget,onUpdateHolding,onOpenMarkets}){
   const[showAdd,setShowAdd]=useState(false);
   const[showImport,setShowImport]=useState(false);
   const[showCsvImport,setShowCsvImport]=useState(false);
@@ -3733,7 +3822,7 @@ function HoldingsPage({portfolio,prices,loading,onAdd,onImportBulk,onAddTrade,on
         // inside the modal (add/toggle/delete alerts) propagate back through
         // upstream state before the next render.
         const fresh=portfolio.holdings.find(x=>x.id===chartFor.id)||chartFor;
-        return <StockChartModal holding={fresh} livePrice={prices[fresh.symbol]} onClose={()=>setChartFor(null)} onUpdateHolding={onUpdateHolding}/>;
+        return <StockChartModal holding={fresh} livePrice={prices[fresh.symbol]} onClose={()=>setChartFor(null)} onUpdateHolding={onUpdateHolding} onOpenMarkets={onOpenMarkets}/>;
       })()}
     </div>
   );
@@ -5090,7 +5179,7 @@ const CHART_TIMEFRAMES=[
   {id:'1y',  label:'1Y', showEma50:true,  showEma200:true},
   {id:'5y',  label:'5Y', showEma50:true,  showEma200:true},
 ];
-function StockChartModal({holding, livePrice, onClose, onUpdateHolding}){
+function StockChartModal({holding, livePrice, onClose, onUpdateHolding, onOpenMarkets}){
   const[range,setRange]=useState('1y');
   const[hist,setHist]=useState(null); // {closes,dates}
   const[fetching,setFetching]=useState(false);
@@ -5218,7 +5307,10 @@ function StockChartModal({holding, livePrice, onClose, onUpdateHolding}){
             </div>
             <div style={{fontSize:11,color:'var(--dim)',marginTop:2}}>Chart · price alerts · EMA support/resistance</div>
           </div>
-          <button className="mx" onClick={onClose}>✕</button>
+          <div style={{display:'flex',alignItems:'center',gap:6}}>
+            {onOpenMarkets && <button className="btn btn-ghost btn-sm" onClick={()=>{ onClose(); onOpenMarkets(holding.symbol); }} title="Open in the Markets charting terminal">🕯️ Full chart</button>}
+            <button className="mx" onClick={onClose}>✕</button>
+          </div>
         </div>
 
         <div style={{display:'flex',gap:4,flexWrap:'wrap',marginBottom:10}}>
@@ -5295,6 +5387,1283 @@ function StockChartModal({holding, livePrice, onClose, onUpdateHolding}){
           ))}
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════════════
+   MARKETS — full-screen charting terminal
+     • Candles / hollow / Heikin-Ashi / bars / line / area, 1m → monthly
+     • Overlays (SMA, EMA, Bollinger, VWAP) + pane oscillators (RSI, MACD,
+       Stochastic, ATR) + volume, log scale, dividend/split markers
+     • Drawing tools: horizontal line, trend line, ray, Fibonacci
+       retracement — magnet snap, select + Delete, drag horizontal lines
+     • Price alerts placed straight from the chart, watchlist with live
+       quotes, symbol search, keyboard shortcuts, fullscreen, screenshot
+   Rendering uses the open-source lightweight-charts library (Apache-2.0),
+   lazy-loaded the first time the Markets tab opens so app start-up is not
+   slowed down. Market data comes from the same Yahoo chart endpoint (via
+   our proxy) the rest of the app uses.
+   ═══════════════════════════════════════════════════════════════════════ */
+const MK_LIB_URLS=[
+  'https://unpkg.com/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js',
+  'https://cdn.jsdelivr.net/npm/lightweight-charts@5.4.0/dist/lightweight-charts.standalone.production.js',
+];
+let _mkLibPromise=null;
+function mkLoadLib(){
+  if(window.LightweightCharts) return Promise.resolve(window.LightweightCharts);
+  if(_mkLibPromise) return _mkLibPromise;
+  _mkLibPromise=(async()=>{
+    for(const src of MK_LIB_URLS){
+      try{
+        await new Promise((res,rej)=>{
+          const s=document.createElement('script');
+          s.src=src; s.async=true;
+          s.onload=res;
+          s.onerror=()=>{ s.remove(); rej(new Error('load failed')); };
+          document.head.appendChild(s);
+        });
+        if(window.LightweightCharts) return window.LightweightCharts;
+      }catch{}
+    }
+    _mkLibPromise=null;
+    throw new Error('Could not load the chart library — check your connection');
+  })();
+  return _mkLibPromise;
+}
+
+// Yahoo interval limits: 1m ≤ 7 days, 5m–30m ≤ 60 days, 60m ≤ 730 days.
+// `tail` is the small range re-fetched on each live poll and merged in.
+const MK_INTERVALS=[
+  {id:'1m',  label:'1m',  yi:'1m',  range:'5d',  tail:'1d',  intraday:true, poll:15},
+  {id:'5m',  label:'5m',  yi:'5m',  range:'1mo', tail:'1d',  intraday:true, poll:20},
+  {id:'15m', label:'15m', yi:'15m', range:'1mo', tail:'1d',  intraday:true, poll:30},
+  {id:'30m', label:'30m', yi:'30m', range:'1mo', tail:'1d',  intraday:true, poll:30},
+  {id:'1h',  label:'1H',  yi:'60m', range:'1y',  tail:'5d',  intraday:true, poll:60},
+  {id:'4h',  label:'4H',  yi:'60m', days:729,    tail:'5d',  intraday:true, poll:60, agg:4},
+  {id:'1D',  label:'D',   yi:'1d',  range:'10y', tail:'5d',  poll:60},
+  {id:'1W',  label:'W',   yi:'1wk', range:'max', tail:'1mo', poll:300, bucket:'week'},
+  {id:'1M',  label:'M',   yi:'1mo', range:'max', tail:'3mo', poll:600, bucket:'month'},
+];
+const MK_CHART_TYPES=[
+  {id:'candles', label:'Candles'},
+  {id:'hollow',  label:'Hollow candles'},
+  {id:'heikin',  label:'Heikin Ashi'},
+  {id:'bars',    label:'Bars (OHLC)'},
+  {id:'line',    label:'Line'},
+  {id:'area',    label:'Area'},
+];
+const MK_TOOLS=[
+  {id:'cursor', icon:'↖', label:'Cursor — select / drag lines', key:''},
+  {id:'hline',  icon:'─', label:'Horizontal line (Alt+H)', key:'h'},
+  {id:'trend',  icon:'╱', label:'Trend line (Alt+T)', key:'t'},
+  {id:'ray',    icon:'↗', label:'Ray — trend line extended right (Alt+R)', key:'r'},
+  {id:'fib',    icon:'𝔽', label:'Fibonacci retracement (Alt+F)', key:'f'},
+  {id:'alert',  icon:'🔔', label:'Price alert at click (Alt+A)', key:'a'},
+];
+const MK_FIB_LEVELS=[0,0.236,0.382,0.5,0.618,0.786,1];
+const MK_FIB_COLORS=['#94a3b8','#ef4444','#f59e0b','#22c55e','#06b6d4','#3b82f6','#94a3b8'];
+const MK_PALETTE=['#f59e0b','#ef4444','#3b82f6','#a855f7','#06b6d4','#ec4899','#84cc16','#f97316'];
+const MK_UP='#22c55e', MK_DN='#ef4444';
+
+/* ── data ─────────────────────────────────────────────────────────────── */
+// Bar times are "exchange-local seconds": unix time + the exchange's GMT
+// offset, so the chart's UTC axis reads in exchange time (9:30 = US open).
+// Daily and longer bars are floored to midnight of the exchange-local date.
+// All intervals share this time domain, so drawings keep their anchors
+// when you switch timeframe.
+function mkWeekStart(t){ const d=Math.floor(t/86400); return (d-((d+3)%7))*86400; }
+function mkMonthStart(t){ const dt=new Date(t*1000); return Date.UTC(dt.getUTCFullYear(),dt.getUTCMonth(),1)/1000; }
+function mkParse(res, iv){
+  const m=res.meta||{};
+  const off=Number(m.gmtoffset)||0;
+  const ts=res.timestamp||[];
+  const q=res.indicators?.quote?.[0]||{};
+  const byT=new Map();
+  for(let i=0;i<ts.length;i++){
+    const o=q.open?.[i], h=q.high?.[i], l=q.low?.[i], c=q.close?.[i];
+    if(o==null||h==null||l==null||c==null) continue;
+    let t=ts[i]+off;
+    if(!iv.intraday){
+      t=Math.floor(t/86400)*86400;
+      if(iv.bucket==='week') t=mkWeekStart(t);
+      if(iv.bucket==='month') t=mkMonthStart(t);
+    }
+    const bar={time:t, open:+o, high:Math.max(+h,+o,+c), low:Math.min(+l,+o,+c), close:+c, volume:+(q.volume?.[i]||0)};
+    const prev=byT.get(t);
+    // Yahoo sometimes returns the live partial week/month as an extra row —
+    // fold it into the bucket instead of drawing two bars.
+    if(prev) byT.set(t,{time:t, open:prev.open, high:Math.max(prev.high,bar.high), low:Math.min(prev.low,bar.low), close:bar.close, volume:Math.max(prev.volume,bar.volume)});
+    else byT.set(t,bar);
+  }
+  let bars=[...byT.values()].sort((a,b)=>a.time-b.time);
+  if(iv.agg) bars=mkAggregate(bars, iv.agg*3600);
+  const day=t=>Math.floor((t+off)/86400)*86400;
+  const divs=Object.values(res.events?.dividends||{}).map(d=>({time:day(d.date), amount:d.amount}));
+  const splits=Object.values(res.events?.splits||{}).map(s=>({time:day(s.date), ratio:`${s.numerator}:${s.denominator}`}));
+  return{
+    bars, divs, splits,
+    meta:{
+      symbol:m.symbol, name:m.longName||m.shortName||m.symbol||'',
+      exchange:m.fullExchangeName||m.exchangeName||'', currency:m.currency||'',
+      type:m.instrumentType||'', price:m.regularMarketPrice, tz:m.exchangeTimezoneName||'',
+    },
+  };
+}
+function mkAggregate(bars, sec){
+  const out=[]; let cur=null, key=null;
+  for(const b of bars){
+    const k=Math.floor(b.time/sec);
+    if(k!==key){ if(cur) out.push(cur); key=k; cur={...b}; }
+    else { cur.high=Math.max(cur.high,b.high); cur.low=Math.min(cur.low,b.low); cur.close=b.close; cur.volume+=b.volume; }
+  }
+  if(cur) out.push(cur);
+  return out;
+}
+// Replace everything from the tail's first bar onwards with the tail.
+function mkMerge(bars, tail){
+  if(!tail?.length) return bars;
+  const first=tail[0].time;
+  let i=bars.length;
+  while(i>0 && bars[i-1].time>=first) i--;
+  return bars.slice(0,i).concat(tail);
+}
+const _mkBarCache=new Map(); // `${sym}|${iv}` → {at, res}
+async function mkFetchBars(symbol, iv, tail=false){
+  const key=`${symbol}|${iv.id}`;
+  if(!tail){
+    const c=_mkBarCache.get(key);
+    if(c && Date.now()-c.at < (iv.intraday?60e3:10*60e3)) return c.res;
+  }
+  const p=new URLSearchParams({interval:iv.yi, includePrePost:'false', events:'div,splits'});
+  if(tail) p.set('range', iv.tail);
+  else if(iv.days){
+    const now=Math.floor(Date.now()/1000);
+    p.set('period1', String(now-iv.days*86400)); p.set('period2', String(now));
+  } else p.set('range', iv.range);
+  const url=`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?${p}`;
+  const r=await fetchWithFallback(url,{},15000);
+  const j=await r.json();
+  const e=j?.chart?.error;
+  if(e) throw new Error(e.description||e.code||'No data');
+  const res=j?.chart?.result?.[0];
+  if(!res) throw new Error('No data');
+  const out=mkParse(res, iv);
+  if(!tail){
+    if(!out.bars.length) throw new Error('No price history for this timeframe');
+    _mkBarCache.set(key,{at:Date.now(), res:out});
+  }
+  return out;
+}
+function mkErrMsg(e, sym){
+  const m=String(e?.message||e||'');
+  if(/404|not found|No data found/i.test(m)) return `Symbol "${sym}" not found`;
+  if(/No proxy/i.test(m)) return 'No data proxy reachable (open the app via its web address, not as a local file)';
+  return m||'Could not load chart data';
+}
+async function mkSearchSymbols(q){
+  const url=`https://query1.finance.yahoo.com/v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=10&newsCount=0`;
+  const r=await fetchWithFallback(url,{},8000);
+  const j=await r.json();
+  return (j?.quotes||[]).filter(x=>x.symbol).map(x=>({
+    symbol:x.symbol, name:x.shortname||x.longname||'',
+    exch:x.exchDisp||x.exchange||'', type:x.typeDisp||x.quoteType||'',
+  }));
+}
+
+/* ── indicator math (arrays aligned with bars, null during warm-up) ───── */
+function mkSMA(v,p){
+  const o=new Array(v.length).fill(null); let s=0,n=0;
+  for(let i=0;i<v.length;i++){
+    const x=v[i]; if(x==null) continue;
+    s+=x; n++;
+    if(n>p){ s-=v[i-p]; n=p; }
+    if(n===p) o[i]=s/p;
+  }
+  return o;
+}
+function mkSmooth(v,p,k){
+  const o=new Array(v.length).fill(null); let s=0,n=0,prev=null;
+  for(let i=0;i<v.length;i++){
+    const x=v[i]; if(x==null) continue;
+    if(prev==null){ s+=x; n++; if(n===p){ prev=s/p; o[i]=prev; } }
+    else { prev=x*k+prev*(1-k); o[i]=prev; }
+  }
+  return o;
+}
+const mkEMA=(v,p)=>mkSmooth(v,p,2/(p+1));
+const mkRMA=(v,p)=>mkSmooth(v,p,1/p);
+function mkRSI(c,p){
+  const g=[null], l=[null];
+  for(let i=1;i<c.length;i++){ const d=c[i]-c[i-1]; g.push(Math.max(d,0)); l.push(Math.max(-d,0)); }
+  const ag=mkRMA(g,p), al=mkRMA(l,p);
+  return c.map((_,i)=>ag[i]==null||al[i]==null?null:(al[i]===0?100:100-100/(1+ag[i]/al[i])));
+}
+function mkBB(c,p,mult){
+  const mid=mkSMA(c,p), up=new Array(c.length).fill(null), lo=new Array(c.length).fill(null);
+  for(let i=p-1;i<c.length;i++){
+    if(mid[i]==null) continue;
+    let s=0; for(let j=i-p+1;j<=i;j++) s+=(c[j]-mid[i])**2;
+    const sd=Math.sqrt(s/p);
+    up[i]=mid[i]+mult*sd; lo[i]=mid[i]-mult*sd;
+  }
+  return{mid,up,lo};
+}
+function mkMACD(c,f,s,sig){
+  const ef=mkEMA(c,f), es=mkEMA(c,s);
+  const m=c.map((_,i)=>ef[i]==null||es[i]==null?null:ef[i]-es[i]);
+  const sg=mkEMA(m,sig);
+  const h=m.map((x,i)=>x==null||sg[i]==null?null:x-sg[i]);
+  return{m,sg,h};
+}
+function mkStoch(b,kp,dp,sm){
+  const raw=b.map((_,i)=>{
+    if(i<kp-1) return null;
+    let hh=-Infinity, ll=Infinity;
+    for(let j=i-kp+1;j<=i;j++){ hh=Math.max(hh,b[j].high); ll=Math.min(ll,b[j].low); }
+    return hh===ll?50:(b[i].close-ll)/(hh-ll)*100;
+  });
+  const k=mkSMA(raw,sm);
+  return{k, d:mkSMA(k,dp)};
+}
+function mkATR(b,p){
+  const tr=b.map((x,i)=>i===0?x.high-x.low:Math.max(x.high-x.low,Math.abs(x.high-b[i-1].close),Math.abs(x.low-b[i-1].close)));
+  return mkRMA(tr,p);
+}
+function mkVWAP(b){
+  let day=null, pv=0, vv=0;
+  return b.map(x=>{
+    const d=Math.floor(x.time/86400);
+    if(d!==day){ day=d; pv=0; vv=0; }
+    pv+=(x.high+x.low+x.close)/3*x.volume; vv+=x.volume;
+    return vv>0?pv/vv:null;
+  });
+}
+function mkHeikin(b){
+  const out=[]; let po=null, pc=null;
+  for(const x of b){
+    const c=(x.open+x.high+x.low+x.close)/4;
+    const o=po==null?(x.open+x.close)/2:(po+pc)/2;
+    out.push({time:x.time, open:o, high:Math.max(x.high,o,c), low:Math.min(x.low,o,c), close:c});
+    po=o; pc=c;
+  }
+  return out;
+}
+const mkCloses=b=>b.map(x=>x.close);
+// Indicator registry. compute() returns lines aligned with the bars.
+const MK_IND={
+  sma:{label:'SMA', overlay:true, params:[['period','Length',20]],
+    short:p=>`SMA ${p.period}`,
+    compute:(b,p,col)=>({lines:[{color:col, vals:mkSMA(mkCloses(b),p.period)}]})},
+  ema:{label:'EMA', overlay:true, params:[['period','Length',50]],
+    short:p=>`EMA ${p.period}`,
+    compute:(b,p,col)=>({lines:[{color:col, vals:mkEMA(mkCloses(b),p.period)}]})},
+  bb:{label:'Bollinger Bands', overlay:true, params:[['period','Length',20],['mult','StdDev',2]],
+    short:p=>`BB ${p.period} ${p.mult}`,
+    compute:(b,p,col)=>{ const r=mkBB(mkCloses(b),p.period,p.mult);
+      return{lines:[{color:col,vals:r.up},{color:col,vals:r.mid,style:2},{color:col,vals:r.lo}]}; }},
+  vwap:{label:'VWAP', overlay:true, intradayOnly:true, params:[],
+    short:()=>'VWAP',
+    compute:(b,p,col)=>({lines:[{color:col, vals:mkVWAP(b), width:2}]})},
+  rsi:{label:'RSI', params:[['period','Length',14]], levels:[70,30],
+    short:p=>`RSI ${p.period}`,
+    compute:(b,p,col)=>({lines:[{color:col, vals:mkRSI(mkCloses(b),p.period)}]})},
+  macd:{label:'MACD', params:[['fast','Fast',12],['slow','Slow',26],['signal','Signal',9]], levels:[0],
+    short:p=>`MACD ${p.fast} ${p.slow} ${p.signal}`,
+    compute:(b,p,col)=>{ const r=mkMACD(mkCloses(b),p.fast,p.slow,p.signal);
+      return{lines:[
+        {kind:'hist', vals:r.h, colors:r.h.map((x,i)=>x==null?null:(x>=0?(i>0&&r.h[i-1]!=null&&x<r.h[i-1]?'rgba(34,197,94,.45)':'rgba(34,197,94,.85)'):(i>0&&r.h[i-1]!=null&&x>r.h[i-1]?'rgba(239,68,68,.45)':'rgba(239,68,68,.85)')))},
+        {color:col, vals:r.m},
+        {color:'#f97316', vals:r.sg},
+      ]}; }},
+  stoch:{label:'Stochastic', params:[['k','%K',14],['d','%D',3],['smooth','Smooth',3]], levels:[80,20],
+    short:p=>`Stoch ${p.k} ${p.d} ${p.smooth}`,
+    compute:(b,p,col)=>{ const r=mkStoch(b,p.k,p.d,p.smooth);
+      return{lines:[{color:col,vals:r.k},{color:'#f97316',vals:r.d}]}; }},
+  atr:{label:'ATR', params:[['period','Length',14]],
+    short:p=>`ATR ${p.period}`,
+    compute:(b,p,col)=>({lines:[{color:col, vals:mkATR(b,p.period)}]})},
+};
+function mkIndParams(ind){
+  const def=MK_IND[ind.type]; const p={};
+  for(const [k,,d] of def.params){ const v=Number(ind.params?.[k]); p[k]=v>0?v:d; }
+  return p;
+}
+function mkDigits(price){
+  const a=Math.abs(price||0);
+  if(a>=1) return 2; if(a>=0.1) return 4; if(a>=0.001) return 6; return 8;
+}
+const mkFmt=(v,d=2)=>v==null||isNaN(v)?'—':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+function mkFmtVol(v){
+  if(v==null) return '—';
+  const a=Math.abs(v);
+  if(a>=1e9) return (v/1e9).toFixed(2)+'B';
+  if(a>=1e6) return (v/1e6).toFixed(2)+'M';
+  if(a>=1e3) return (v/1e3).toFixed(1)+'K';
+  return String(Math.round(v));
+}
+
+/* ── chart engine (imperative wrapper around lightweight-charts) ──────── */
+class MkChart{
+  constructor(el,L){
+    this.L=L; this.el=el;
+    this.chart=L.createChart(el,{
+      autoSize:true,
+      layout:{
+        background:{type:'solid',color:'#0f172a'}, textColor:'#94a3b8', fontSize:11,
+        fontFamily:"-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif",
+        panes:{separatorColor:'#2d3f55', separatorHoverColor:'rgba(59,130,246,.35)', enableResize:true},
+      },
+      grid:{vertLines:{color:'rgba(51,65,85,.35)'}, horzLines:{color:'rgba(51,65,85,.35)'}},
+      crosshair:{mode:L.CrosshairMode.Normal,
+        vertLine:{color:'#64748b', labelBackgroundColor:'#334155'},
+        horzLine:{color:'#64748b', labelBackgroundColor:'#334155'}},
+      rightPriceScale:{borderColor:'#2d3f55'},
+      timeScale:{borderColor:'#2d3f55', rightOffset:8, barSpacing:7, minBarSpacing:0.3},
+    });
+    this.series=new Map();     // key → {api, group, used}
+    this.plines=[];            // [{series, line, id}]
+    this.bars=[]; this.idxByTime=new Map(); this.indOut=[];
+    this.tool='cursor'; this.pending=null; this.preview=null;
+    this.hoverId=null; this.drag=null; this.main=null;
+    this.markers=null; this.markersFor=null;
+    this.handlers={current:{}}; this.onLegend=null;
+    this._paneCount=1; this._fitKey=null; this.digits=2; this._lastLegendIdx=null;
+    // Clicks are detected from raw pointer events rather than the library's
+    // click event, which swallows a second click inside its double-click
+    // window — that made quick two-point drawings (trend lines) lose a point.
+    this._press=null;
+    this._move=p=>this._onMove(p);
+    this._down=e=>this._onDown(e);
+    this._up=e=>this._onUp(e);
+    this._hover=e=>this._onHover(e);
+    this._dragMove=e=>this._onDragMove(e);
+    this._dragUp=()=>this._endDrag(true);
+    this.chart.subscribeCrosshairMove(this._move);
+    el.addEventListener('pointerdown',this._down,true);
+    el.addEventListener('pointerup',this._up,true);
+    el.addEventListener('pointermove',this._hover);
+  }
+  destroy(){
+    try{ this._endDrag(false); }catch{}
+    try{
+      this.el.removeEventListener('pointerdown',this._down,true);
+      this.el.removeEventListener('pointerup',this._up,true);
+      this.el.removeEventListener('pointermove',this._hover);
+    }catch{}
+    try{ this.chart.remove(); }catch{}
+  }
+  _ensure(key,type,opts,group){
+    const k=key+'|'+type;
+    let s=this.series.get(k);
+    if(!s){
+      let pane=0;
+      if(group!=='main'){
+        let sib=null;
+        for(const x of this.series.values()) if(x.group===group){ sib=x; break; }
+        pane=sib?sib.api.getPane().paneIndex():this.chart.panes().length;
+      }
+      const api=this.chart.addSeries(this.L[type+'Series'],opts,pane);
+      s={api,group,key}; this.series.set(k,s);
+    } else s.api.applyOptions(opts);
+    s.used=true;
+    return s.api;
+  }
+  _addLine(series,opts){
+    const line=series.createPriceLine(opts);
+    this.plines.push({series,line,id:opts.id});
+  }
+  _snap(time){
+    const b=this.bars; if(!b.length) return null;
+    const hit=this.idxByTime.get(time); if(hit!=null) return hit;
+    let lo=0, hi=b.length-1;
+    if(time<=b[0].time) return 0;
+    if(time>=b[hi].time) return hi;
+    while(hi-lo>1){ const mid=(lo+hi)>>1; if(b[mid].time<time) lo=mid; else hi=mid; }
+    return (time-b[lo].time)<=(b[hi].time-time)?lo:hi;
+  }
+  render(st){
+    const L=this.L, ch=this.chart;
+    this.st=st;
+    const bars=st.bars||[];
+    this.bars=bars;
+    this.idxByTime=new Map(bars.map((b,i)=>[b.time,i]));
+    for(const s of this.series.values()) s.used=false;
+    for(const pl of this.plines){ try{ pl.series.removePriceLine(pl.line); }catch{} }
+    this.plines=[];
+    const last=bars[bars.length-1];
+    this.digits=mkDigits(last?.close);
+    const pf={type:'price', precision:this.digits, minMove:1/10**this.digits};
+    ch.applyOptions({timeScale:{timeVisible:!!st.iv.intraday, secondsVisible:false}});
+
+    // Volume first so the price series is drawn on top of it
+    const hasVol=st.volume && bars.some(b=>b.volume>0);
+    if(hasVol){
+      const v=this._ensure('vol','Histogram',{priceScaleId:'vol', priceFormat:{type:'volume'}, lastValueVisible:false, priceLineVisible:false},'main');
+      ch.priceScale('vol',0).applyOptions({scaleMargins:{top:0.82,bottom:0}});
+      v.setData(bars.map(b=>({time:b.time, value:b.volume, color:b.close>=b.open?'rgba(34,197,94,.32)':'rgba(239,68,68,.32)'})));
+    }
+
+    // Main price series
+    const t=st.chartType;
+    let main;
+    if(t==='line'){
+      main=this._ensure('main','Line',{color:'#3b82f6', lineWidth:2, priceFormat:pf},'main');
+      main.setData(bars.map(b=>({time:b.time, value:b.close})));
+    } else if(t==='area'){
+      main=this._ensure('main','Area',{lineColor:'#3b82f6', topColor:'rgba(59,130,246,.35)', bottomColor:'rgba(59,130,246,0)', lineWidth:2, priceFormat:pf},'main');
+      main.setData(bars.map(b=>({time:b.time, value:b.close})));
+    } else if(t==='bars'){
+      main=this._ensure('main','Bar',{upColor:MK_UP, downColor:MK_DN, thinBars:false, priceFormat:pf},'main');
+      main.setData(bars);
+    } else {
+      const o=t==='hollow'
+        ? {upColor:'rgba(0,0,0,0)', downColor:MK_DN, borderUpColor:MK_UP, borderDownColor:MK_DN, wickUpColor:MK_UP, wickDownColor:MK_DN}
+        : {upColor:MK_UP, downColor:MK_DN, borderUpColor:MK_UP, borderDownColor:MK_DN, wickUpColor:MK_UP, wickDownColor:MK_DN};
+      main=this._ensure('main','Candlestick',{...o, priceFormat:pf},'main');
+      main.setData(t==='heikin'?mkHeikin(bars):bars);
+    }
+    this.main=main;
+    ch.priceScale('right',0).applyOptions({mode:st.log?1:0, scaleMargins:{top:0.08, bottom:hasVol?0.2:0.06}});
+
+    // Dividend / split markers (daily and longer only)
+    if(this.markersFor!==main){
+      try{ this.markers?.detach(); }catch{}
+      this.markers=L.createSeriesMarkers(main,[]);
+      this.markersFor=main;
+    }
+    const mk=[];
+    if(st.showEvents && !st.iv.intraday && bars.length){
+      for(const d of st.divs||[]){
+        const i=this._snap(d.time);
+        if(i!=null && Math.abs(bars[i].time-d.time)<=40*86400) mk.push({time:bars[i].time, position:'belowBar', color:'#8b5cf6', shape:'circle', text:'D', size:0.6});
+      }
+      for(const s of st.splits||[]){
+        const i=this._snap(s.time);
+        if(i!=null) mk.push({time:bars[i].time, position:'aboveBar', color:'#06b6d4', shape:'square', text:'S '+s.ratio, size:0.6});
+      }
+      mk.sort((a,b)=>a.time-b.time);
+    }
+    this.markers.setMarkers(mk);
+
+    // Indicators
+    this.indOut=[];
+    for(const ind of st.indicators||[]){
+      const def=MK_IND[ind.type]; if(!def) continue;
+      if(def.intradayOnly && !st.iv.intraday) continue;
+      const p=mkIndParams(ind);
+      const color=ind.color||'#3b82f6';
+      const out=def.compute(bars,p,color);
+      const group=def.overlay?'main':'ind:'+ind.id;
+      const apis=[];
+      out.lines.forEach((ln,li)=>{
+        const type=ln.kind==='hist'?'Histogram':'Line';
+        const opts=type==='Line'
+          ? {color:ln.color, lineWidth:ln.width||(def.overlay?1:2), lineStyle:ln.style||0, priceLineVisible:false, lastValueVisible:!def.overlay||li===0, crosshairMarkerVisible:false, priceFormat:def.overlay?pf:{type:'price',precision:2,minMove:0.01}}
+          : {priceLineVisible:false, lastValueVisible:false, priceFormat:{type:'price',precision:this.digits>2?this.digits:2,minMove:0.0001}};
+        const api=this._ensure(`ind:${ind.id}:${li}`,type,{...opts, visible:!ind.hidden},group);
+        api.setData(bars.map((b,i)=>{
+          const v=ln.vals[i];
+          if(v==null||!isFinite(v)) return {time:b.time};
+          return ln.colors?{time:b.time, value:v, color:ln.colors[i]}:{time:b.time, value:v};
+        }));
+        apis.push(api);
+      });
+      if(apis.length && def.levels){
+        for(const lv of def.levels) this._addLine(apis[0],{price:lv, color:'rgba(148,163,184,.45)', lineWidth:1, lineStyle:2, axisLabelVisible:false, title:''});
+      }
+      this.indOut.push({ind, def, label:def.short(p), color, lines:out.lines, api:apis[0], overlay:!!def.overlay});
+    }
+
+    // Drawings
+    for(const d of st.drawings||[]){
+      if(!bars.length) break;
+      const sel=st.selectedId===d.id;
+      const col=d.color||'#3b82f6';
+      if(d.type==='hline'){
+        this._addLine(main,{id:'draw:'+d.id, price:d.price, color:col, lineWidth:sel?3:1, lineStyle:0, axisLabelVisible:true, title:'', hitTestTolerance:6});
+      } else if(d.type==='trend'||d.type==='ray'){
+        const a=this._snap(d.p1.time), b=this._snap(d.p2.time);
+        let pts=[{i:a, value:d.p1.price},{i:b, value:d.p2.price}];
+        if(d.type==='ray' && a!==b){
+          const slope=(d.p2.price-d.p1.price)/(b-a);
+          const end=b>a?bars.length-1:0;
+          pts=[{i:a, value:d.p1.price},{i:end, value:d.p1.price+slope*(end-a)}];
+        }
+        pts.sort((x,y)=>x.i-y.i);
+        if(pts[0].i===pts[1].i) pts=[pts[0]];
+        const api=this._ensure('draw:'+d.id,'Line',{color:col, lineWidth:sel?4:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, autoscaleInfoProvider:()=>null, pointMarkersVisible:sel},'main');
+        api.setData(pts.map(x=>({time:bars[x.i].time, value:x.value})));
+      } else if(d.type==='fib'){
+        MK_FIB_LEVELS.forEach((lv,k)=>{
+          const price=d.p2.price-(d.p2.price-d.p1.price)*lv;
+          this._addLine(main,{id:'draw:'+d.id, price, color:MK_FIB_COLORS[k], lineWidth:sel?2:1, lineStyle:0, axisLabelVisible:true, title:String(lv), hitTestTolerance:4});
+        });
+        const a=this._snap(d.p1.time), b=this._snap(d.p2.time);
+        if(a!==b){
+          const pts=[{i:a,value:d.p1.price},{i:b,value:d.p2.price}].sort((x,y)=>x.i-y.i);
+          const api=this._ensure('draw:'+d.id,'Line',{color:'rgba(148,163,184,.6)', lineWidth:1, lineStyle:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, autoscaleInfoProvider:()=>null},'main');
+          api.setData(pts.map(x=>({time:bars[x.i].time, value:x.value})));
+        }
+      }
+    }
+    // Alerts (own chart alerts are draggable; holding alerts are read-only)
+    for(const a of st.alerts||[]){
+      if(!(a.price>0)) continue;
+      const live=a.enabled!==false && !a.triggered;
+      this._addLine(main,{
+        id:a.readOnly?undefined:'alert:'+a.id, price:a.price,
+        color:live?'#f59e0b':'rgba(148,163,184,.6)', lineWidth:st.selectedId===a.id?2:1, lineStyle:2,
+        axisLabelVisible:true, title:(a.condition==='above'?'▲ ':'▼ ')+(a.readOnly?'holding alert':'alert')+(a.triggered?' ✓':''),
+        hitTestTolerance:6,
+      });
+    }
+
+    // Drop series that are no longer wanted (removing the last series of an
+    // indicator pane removes the pane too)
+    for(const [k,s] of this.series){
+      if(!s.used){ try{ ch.removeSeries(s.api); }catch{} this.series.delete(k); }
+    }
+    const panes=ch.panes();
+    if(panes.length!==this._paneCount){
+      panes.forEach((p,i)=>p.setStretchFactor(i===0?3:1));
+      this._paneCount=panes.length;
+    }
+    if(this.preview && this.pending) this._showPreview(this.pending,this.pending);
+
+    if(st.fitKey!==this._fitKey && bars.length){
+      this._fitKey=st.fitKey;
+      const n=bars.length;
+      ch.timeScale().setVisibleLogicalRange({from:Math.max(-5,n-(st.iv.intraday?200:170)), to:n+8});
+    }
+    this._emitLegend(this._lastLegendIdx);
+  }
+  setTool(tool){
+    this.tool=tool;
+    this.pending=null;
+    this._clearPreview();
+  }
+  fit(){ this.chart.timeScale().fitContent(); }
+  resetView(){
+    const n=this.bars.length;
+    this.chart.priceScale('right',0).applyOptions({autoScale:true});
+    this.chart.timeScale().setVisibleLogicalRange({from:Math.max(-5,n-170), to:n+8});
+  }
+  screenshot(){ return this.chart.takeScreenshot(); }
+  _showPreview(p1,p2){
+    // addSeries / setData can synchronously fire crosshair-move → _onMove →
+    // _showPreview again; guard against re-entry.
+    if(!this.main || this._inPreview) return;
+    this._inPreview=true;
+    try{
+      if(!this.preview){
+        this.preview=this.chart.addSeries(this.L.LineSeries,{color:'#e2e8f0', lineWidth:1, lineStyle:2, priceLineVisible:false, lastValueVisible:false, crosshairMarkerVisible:false, autoscaleInfoProvider:()=>null},0);
+      }
+      const a=this._snap(p1.time), b=this._snap(p2.time);
+      const pts=[{i:a,value:p1.price},{i:b,value:p2.price}].sort((x,y)=>x.i-y.i);
+      this.preview.setData((pts[0].i===pts[1].i?[pts[1]]:pts).map(x=>({time:this.bars[x.i].time, value:x.value})));
+    } finally { this._inPreview=false; }
+  }
+  _clearPreview(){
+    if(this.preview){ try{ this.chart.removeSeries(this.preview); }catch{} this.preview=null; }
+  }
+  // Convert a chart mouse event into {time, price} on the price pane,
+  // snapping to the nearest bar and (magnet) to a nearby OHLC value.
+  _pointFrom(p){
+    if(!p.point || !this.main || !this.bars.length) return null;
+    if(p.paneIndex!=null && p.paneIndex!==0) return null;
+    let price=this.main.coordinateToPrice(p.point.y);
+    if(price==null) return null;
+    const lg=p.logical!=null?p.logical:this.chart.timeScale().coordinateToLogical(p.point.x);
+    if(lg==null) return null;
+    const i=Math.max(0,Math.min(this.bars.length-1,Math.round(lg)));
+    const b=this.bars[i];
+    let best=10;
+    for(const v of [b.open,b.high,b.low,b.close]){
+      const y=this.main.priceToCoordinate(v);
+      if(y!=null && Math.abs(y-p.point.y)<best){ best=Math.abs(y-p.point.y); price=v; }
+    }
+    return{time:b.time, price:Number(price.toFixed(this.digits))};
+  }
+  _local(e){ const r=this.el.getBoundingClientRect(); return{x:e.clientX-r.left, y:e.clientY-r.top}; }
+  _paneAt(y){
+    let top=0; const ps=this.chart.panes();
+    for(let i=0;i<ps.length;i++){ const h=ps[i].getHeight(); if(y<top+h) return i; top+=h+1; }
+    return -1;
+  }
+  _paramAt(x,y){
+    if(x>this.chart.paneSize(0).width) return{point:{x,y}, paneIndex:-1};
+    return{point:{x,y}, paneIndex:this._paneAt(y), logical:this.chart.timeScale().coordinateToLogical(x)};
+  }
+  // Which drawing / alert is under (x,y)? Returns 'draw:<id>' | 'alert:<id>' | null
+  _hitTest(x,y){
+    if(!this.main || this._paneAt(y)!==0 || x>this.chart.paneSize(0).width) return null;
+    let best=null, bestD=7;
+    for(const pl of this.plines){
+      if(!pl.id) continue;
+      const yy=this.main.priceToCoordinate(pl.line.options().price);
+      if(yy!=null && Math.abs(yy-y)<bestD){ bestD=Math.abs(yy-y); best=pl.id; }
+    }
+    const ts=this.chart.timeScale();
+    for(const sr of this.series.values()){
+      if(!sr.key.startsWith('draw:')) continue;
+      const d=sr.api.data();
+      for(let i=1;i<d.length;i++){
+        const x1=ts.timeToCoordinate(d[i-1].time), y1=sr.api.priceToCoordinate(d[i-1].value);
+        const x2=ts.timeToCoordinate(d[i].time), y2=sr.api.priceToCoordinate(d[i].value);
+        if(x1==null||x2==null||y1==null||y2==null) continue;
+        const dx=x2-x1, dy=y2-y1, len=dx*dx+dy*dy;
+        const t=len?Math.max(0,Math.min(1,((x-x1)*dx+(y-y1)*dy)/len)):0;
+        const dist=Math.hypot(x-(x1+t*dx), y-(y1+t*dy));
+        if(dist<bestD){ bestD=dist; best=sr.key; }
+      }
+    }
+    return best;
+  }
+  _isDraggable(id){ return !!id && (id.startsWith('alert:')||this._isHline(id)); }
+  _onHover(e){
+    if(this.drag) return;
+    const{x,y}=this._local(e);
+    this.hoverId=e.pointerType==='mouse'?this._hitTest(x,y):null;
+    this.el.style.cursor=this.tool!=='cursor'?'crosshair':(this._isDraggable(this.hoverId)?'ns-resize':(this.hoverId?'pointer':''));
+    if(this.pending){
+      const pt=this._pointFrom(this._paramAt(x,y));
+      if(pt) this._showPreview(this.pending,pt);
+    }
+  }
+  _onMove(p){
+    let idx=null;
+    if(p.time!=null){ const i=this.idxByTime.get(p.time); if(i!=null) idx=i; }
+    this._lastLegendIdx=idx;
+    this._emitLegend(idx);
+  }
+  _isHline(id){
+    if(!id.startsWith('draw:')) return false;
+    const d=(this.st?.drawings||[]).find(x=>'draw:'+x.id===id);
+    return d?.type==='hline';
+  }
+  _onDown(e){
+    if(e.pointerType==='mouse' && e.button!==0) return;
+    const{x,y}=this._local(e);
+    this._press={x,y,t:Date.now(),drag:false};
+    // Drag horizontal lines / alerts in cursor mode
+    if(this.tool!=='cursor') return;
+    const id=this._hitTest(x,y);
+    if(!this._isDraggable(id)) return;
+    const pl=this.plines.find(p=>p.id===id);
+    if(!pl) return;
+    this._press.drag=true;
+    this.drag={id, pl, price:null};
+    this.chart.applyOptions({handleScroll:false, handleScale:false});
+    window.addEventListener('pointermove',this._dragMove);
+    window.addEventListener('pointerup',this._dragUp);
+    window.addEventListener('pointercancel',this._dragUp);
+  }
+  _onUp(e){
+    const pr=this._press; this._press=null;
+    if(!pr) return;
+    const{x,y}=this._local(e);
+    if(pr.drag){
+      // a press on a line that didn't move counts as selecting it
+      if(Math.hypot(x-pr.x,y-pr.y)<=4) this.handlers.current.onSelect?.(this._hitTest(pr.x,pr.y)?.replace(/^(draw|alert):/,'')||null);
+      return;
+    }
+    if(Math.hypot(x-pr.x,y-pr.y)>6 || Date.now()-pr.t>700) return; // pan / long-press, not a click
+    this._handleClick(x,y);
+  }
+  _handleClick(x,y){
+    const h=this.handlers.current;
+    if(this.tool==='cursor'){
+      const id=this._hitTest(x,y);
+      h.onSelect?.(id?id.replace(/^(draw|alert):/,''):null);
+      return;
+    }
+    const pt=this._pointFrom(this._paramAt(x,y));
+    if(!pt) return;
+    if(this.tool==='hline'){ h.onDraw?.({type:'hline', price:pt.price}); return; }
+    if(this.tool==='alert'){ h.onAlert?.(pt.price); return; }
+    if(!this.pending){ this.pending=pt; this._showPreview(pt,pt); h.onPending?.(true); return; }
+    const d={type:this.tool, p1:this.pending, p2:pt};
+    this.pending=null; this._clearPreview(); h.onPending?.(false);
+    if(d.p1.time===d.p2.time && d.p1.price===d.p2.price) return;
+    h.onDraw?.(d);
+  }
+  _onDragMove(e){
+    if(!this.drag || !this.main) return;
+    const r=this.el.getBoundingClientRect();
+    const price=this.main.coordinateToPrice(e.clientY-r.top);
+    if(price==null || !(price>0)) return;
+    this.drag.price=Number(price.toFixed(this.digits));
+    this.drag.pl.line.applyOptions({price:this.drag.price});
+  }
+  _endDrag(commit){
+    window.removeEventListener('pointermove',this._dragMove);
+    window.removeEventListener('pointerup',this._dragUp);
+    window.removeEventListener('pointercancel',this._dragUp);
+    if(!this.drag) return;
+    const d=this.drag; this.drag=null;
+    try{ this.chart.applyOptions({handleScroll:true, handleScale:true}); }catch{}
+    if(commit && d.price!=null) this.handlers.current.onMoveLine?.(d.id, d.price);
+  }
+  _emitLegend(idx){
+    if(!this.onLegend) return;
+    const b=this.bars;
+    if(!b.length){ this.onLegend(null); return; }
+    const i=idx==null?b.length-1:idx;
+    const bar=b[i], pb=b[i-1];
+    // Top offset of each pane so pane indicators get their legend in place
+    const tops=[]; let y=0;
+    for(const p of this.chart.panes()){ tops.push(y); y+=p.getHeight()+1; }
+    this.onLegend({
+      bar, digits:this.digits,
+      chg:pb?bar.close-pb.close:null, chgPct:pb?(bar.close-pb.close)/pb.close*100:null,
+      items:this.indOut.map(o=>{
+        let pane=0; try{ pane=o.api?o.api.getPane().paneIndex():0; }catch{}
+        return{id:o.ind.id, label:o.label, color:o.color, hidden:!!o.ind.hidden, overlay:o.overlay, top:tops[pane]||0,
+          vals:o.lines.map(l=>({color:l.color||(l.vals[i]>=0?MK_UP:MK_DN), v:l.vals[i]}))};
+      }),
+    });
+  }
+}
+
+/* ── React UI ─────────────────────────────────────────────────────────── */
+function mkDefaultMarkets(symbols=[]){
+  return{
+    watchlist:['SPY','QQQ','AAPL','MSFT','NVDA','BTC-USD'],
+    alerts:[],
+    drawings:{},
+    layout:{
+      symbol:symbols[0]||'SPY', interval:'1D', chartType:'candles',
+      volume:true, log:false, events:true,
+      indicators:[
+        {id:'ema50', type:'ema', params:{period:50}, color:'#f59e0b'},
+        {id:'ema200', type:'ema', params:{period:200}, color:'#ef4444'},
+      ],
+    },
+  };
+}
+function mkNormalize(m, symbols){
+  const d=mkDefaultMarkets(symbols);
+  if(!m) return d;
+  return{...d, ...m, layout:{...d.layout, ...(m.layout||{})}};
+}
+
+function MkSymbolSearch({symbol, onPick, apiRef}){
+  const[q,setQ]=useState('');
+  const[open,setOpen]=useState(false);
+  const[res,setRes]=useState([]);
+  const[hi,setHi]=useState(0);
+  const[busy,setBusy]=useState(false);
+  const inp=useRef(null);
+  useEffect(()=>{
+    if(apiRef) apiRef.current={openWith:ch=>{ setQ(ch); setOpen(true); inp.current?.focus(); }};
+  });
+  useEffect(()=>{
+    if(!open || !q.trim()){ setRes([]); return; }
+    let dead=false;
+    const t=setTimeout(async()=>{
+      setBusy(true);
+      try{ const r=await mkSearchSymbols(q.trim()); if(!dead){ setRes(r); setHi(0); } }
+      catch{ if(!dead) setRes([]); }
+      finally{ if(!dead) setBusy(false); }
+    },250);
+    return()=>{ dead=true; clearTimeout(t); };
+  },[q,open]);
+  function pick(sym){
+    const s=String(sym||'').trim().toUpperCase();
+    if(s) onPick(s);
+    setQ(''); setOpen(false); inp.current?.blur();
+  }
+  return(
+    <div className="mk-search">
+      <span className="mk-search-i">🔍</span>
+      <input ref={inp} value={open?q:symbol} spellCheck={false} autoCapitalize="characters" autoComplete="off"
+        onFocus={()=>{ setOpen(true); setQ(''); }}
+        onBlur={()=>setTimeout(()=>setOpen(false),150)}
+        onChange={e=>setQ(e.target.value)}
+        onKeyDown={e=>{
+          if(e.key==='ArrowDown'){ e.preventDefault(); setHi(h=>Math.min(h+1,res.length-1)); }
+          else if(e.key==='ArrowUp'){ e.preventDefault(); setHi(h=>Math.max(h-1,0)); }
+          else if(e.key==='Enter'){ e.preventDefault(); pick(res[hi]?.symbol || q); }
+          else if(e.key==='Escape'){ setOpen(false); inp.current?.blur(); }
+        }}/>
+      {open && q.trim() && (
+        <div className="mk-drop">
+          {busy && !res.length && <div className="mk-drop-row" style={{color:'var(--dim)'}}>Searching…</div>}
+          {!busy && !res.length && <div className="mk-drop-row" style={{color:'var(--dim)'}}>Press Enter to open “{q.trim().toUpperCase()}”</div>}
+          {res.map((r,i)=>(
+            <div key={r.symbol} className={`mk-drop-row${i===hi?' on':''}`} onMouseDown={e=>{ e.preventDefault(); pick(r.symbol); }} onMouseEnter={()=>setHi(i)}>
+              <b style={{minWidth:78}}>{r.symbol}</b>
+              <span style={{flex:1,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap',color:'var(--muted)'}}>{r.name}</span>
+              <span style={{fontSize:10,color:'var(--dim)'}}>{r.type} · {r.exch}</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function MkLegend({chartRef, ready, onRemove, onToggle, onEdit}){
+  const[lg,setLg]=useState(null);
+  useEffect(()=>{
+    const c=chartRef.current; if(!c) return;
+    c.onLegend=setLg;
+    c._emitLegend(c._lastLegendIdx);
+    return()=>{ if(c) c.onLegend=null; };
+  },[ready]);
+  if(!lg) return null;
+  const{bar,digits}=lg;
+  const col=bar.close>=bar.open?MK_UP:MK_DN;
+  const date=new Date(bar.time*1000);
+  const dstr=date.toISOString().slice(0,10)+(bar.time%86400?' '+date.toISOString().slice(11,16):'');
+  const overlays=lg.items.filter(x=>x.overlay);
+  const panes=lg.items.filter(x=>!x.overlay);
+  const row=x=>(
+    <div key={x.id} className="mk-lg-row">
+      <span className="mk-lg-name" onClick={onEdit} style={{color:x.hidden?'var(--dim)':x.color}}>{x.label}</span>
+      {!x.hidden && x.vals.map((v,i)=><span key={i} style={{color:v.color}}>{mkFmt(v.v,x.overlay?digits:2)}</span>)}
+      <span className="mk-lg-btns">
+        <button title={x.hidden?'Show':'Hide'} onClick={()=>onToggle(x.id)}>{x.hidden?'◌':'◉'}</button>
+        <button title="Remove" onClick={()=>onRemove(x.id)}>✕</button>
+      </span>
+    </div>
+  );
+  return(
+    <>
+      <div className="mk-legend" style={{top:6}}>
+        <div className="mk-lg-row" style={{fontSize:11}}>
+          <span style={{color:'var(--dim)'}}>{dstr}</span>
+          <span>O <b style={{color:col}}>{mkFmt(bar.open,digits)}</b></span>
+          <span>H <b style={{color:col}}>{mkFmt(bar.high,digits)}</b></span>
+          <span>L <b style={{color:col}}>{mkFmt(bar.low,digits)}</b></span>
+          <span>C <b style={{color:col}}>{mkFmt(bar.close,digits)}</b></span>
+          {lg.chg!=null && <b style={{color:lg.chg>=0?MK_UP:MK_DN}}>{lg.chg>=0?'+':''}{mkFmt(lg.chg,digits)} ({lg.chgPct>=0?'+':''}{lg.chgPct.toFixed(2)}%)</b>}
+          {bar.volume>0 && <span>Vol <b>{mkFmtVol(bar.volume)}</b></span>}
+        </div>
+        {overlays.map(row)}
+      </div>
+      {panes.map(x=><div key={x.id} className="mk-legend" style={{top:x.top+4}}>{row(x)}</div>)}
+    </>
+  );
+}
+
+function MkIndicatorDialog({layout, onChange, onClose}){
+  const inds=layout.indicators||[];
+  const setInds=next=>onChange({indicators:next});
+  function add(type){
+    const def=MK_IND[type];
+    const params={}; for(const [k,,d] of def.params) params[k]=d;
+    setInds([...inds,{id:newId(), type, params, color:MK_PALETTE[inds.length%MK_PALETTE.length]}]);
+  }
+  function patch(id,p){ setInds(inds.map(x=>x.id===id?{...x,...p}:x)); }
+  return(
+    <div className="modal-bg" onClick={e=>e.target===e.currentTarget&&onClose()}>
+      <div className="modal" style={{maxWidth:560}}>
+        <div className="mh"><div className="mt">Indicators</div><button className="mx" onClick={onClose}>✕</button></div>
+        <div className="mk-sec">On chart</div>
+        <label className="mk-check"><input type="checkbox" checked={layout.volume!==false} onChange={e=>onChange({volume:e.target.checked})}/> Volume</label>
+        <label className="mk-check"><input type="checkbox" checked={layout.events!==false} onChange={e=>onChange({events:e.target.checked})}/> Dividend &amp; split markers (daily and longer)</label>
+        {inds.length===0 && <div style={{fontSize:12,color:'var(--dim)',margin:'8px 0'}}>No indicators yet — add one below.</div>}
+        {inds.map(ind=>{
+          const def=MK_IND[ind.type]; if(!def) return null;
+          const p=mkIndParams(ind);
+          return(
+            <div key={ind.id} className="mk-ind-row">
+              <input type="color" value={ind.color||'#3b82f6'} onChange={e=>patch(ind.id,{color:e.target.value})} title="Colour"/>
+              <b style={{minWidth:92}}>{def.label}</b>
+              {def.params.map(([k,lab])=>(
+                <label key={k} className="mk-param">{lab}
+                  <input type="number" min="1" step={k==='mult'?'0.1':'1'} value={ind.params?.[k]??p[k]}
+                    onChange={e=>patch(ind.id,{params:{...ind.params,[k]:e.target.value}})}/>
+                </label>
+              ))}
+              {def.intradayOnly && <span style={{fontSize:10,color:'var(--dim)'}}>intraday only</span>}
+              <button className="btn-del" style={{marginLeft:'auto'}} onClick={()=>setInds(inds.filter(x=>x.id!==ind.id))} title="Remove">✕</button>
+            </div>
+          );
+        })}
+        <div className="mk-sec" style={{marginTop:14}}>Add</div>
+        <div style={{display:'flex',flexWrap:'wrap',gap:6}}>
+          {Object.entries(MK_IND).map(([k,def])=>(
+            <button key={k} className="btn btn-ghost btn-sm" onClick={()=>add(k)}>+ {def.label}{def.overlay?'':' ▾'}</button>
+          ))}
+        </div>
+        <div style={{fontSize:11,color:'var(--dim)',marginTop:10}}>▾ = opens in its own pane below the price. Drag the pane divider to resize.</div>
+      </div>
+    </div>
+  );
+}
+
+function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, onQuotes, toast}){
+  const m=markets, lay=m.layout;
+  const symbol=lay.symbol;
+  const iv=MK_INTERVALS.find(x=>x.id===lay.interval)||MK_INTERVALS[6];
+  const setLay=useCallback(patch=>onUpdate(mm=>({...mm, layout:{...mm.layout, ...patch}})),[onUpdate]);
+  const elRef=useRef(null), chartRef=useRef(null), searchApi=useRef(null);
+  const[ready,setReady]=useState(false);
+  const[libErr,setLibErr]=useState(null);
+  const[res,setRes]=useState(null);
+  const[loading,setLoading]=useState(false);
+  const[err,setErr]=useState(null);
+  const[tool,setTool]=useState('cursor');
+  const[pending,setPending]=useState(false);
+  const[selected,setSelected]=useState(null);
+  const[full,setFull]=useState(false);
+  const[showInd,setShowInd]=useState(false);
+  const[side,setSide]=useState('watch');
+  const[quotes,setQuotes]=useState({});
+  const quotesRef=useRef({});
+  const[newWatch,setNewWatch]=useState('');
+  const[alertCond,setAlertCond]=useState('above');
+  const[alertPrice,setAlertPrice]=useState('');
+  const[alertNote,setAlertNote]=useState('');
+
+  const drawings=useMemo(()=>(m.drawings||{})[symbol]||[],[m.drawings,symbol]);
+  const allAlerts=m.alerts||[];
+  const chartAlerts=useMemo(()=>[
+    ...allAlerts.filter(a=>a.symbol===symbol),
+    ...(holdingAlerts||[]).filter(a=>a.symbol===symbol).map(a=>({...a, readOnly:true})),
+  ],[allAlerts,holdingAlerts,symbol]);
+
+  // Create the chart once the library is loaded
+  useEffect(()=>{
+    let dead=false;
+    mkLoadLib().then(L=>{
+      if(dead||!elRef.current) return;
+      chartRef.current=new MkChart(elRef.current,L);
+      setReady(true);
+    }).catch(e=>{ if(!dead) setLibErr(e.message); });
+    return()=>{ dead=true; chartRef.current?.destroy(); chartRef.current=null; };
+  },[]);
+
+  // Load bars whenever symbol / timeframe changes
+  const loadKey=`${symbol}|${iv.id}`;
+  const[reloadTick,setReloadTick]=useState(0);
+  useEffect(()=>{
+    let dead=false;
+    setLoading(true); setErr(null); setRes(null); setSelected(null);
+    mkFetchBars(symbol, iv).then(r=>{ if(!dead) setRes({...r, key:loadKey, fit:Date.now()}); })
+      .catch(e=>{ if(!dead){ setErr(mkErrMsg(e,symbol)); } })
+      .finally(()=>{ if(!dead) setLoading(false); });
+    return()=>{ dead=true; };
+    // eslint-disable-next-line
+  },[loadKey, reloadTick]);
+
+  // Live updates: re-fetch the most recent bars and merge them in
+  const resKey=res?.key;
+  useEffect(()=>{
+    if(resKey!==loadKey) return;
+    const t=setInterval(async()=>{
+      if(document.visibilityState!=='visible') return;
+      try{
+        const tail=await mkFetchBars(symbol, iv, true);
+        setRes(prev=>{
+          if(!prev || prev.key!==loadKey) return prev;
+          const nr={...prev, bars:mkMerge(prev.bars, tail.bars), meta:{...prev.meta, price:tail.meta.price??prev.meta.price}};
+          _mkBarCache.set(loadKey,{at:Date.now(), res:nr});
+          return nr;
+        });
+      }catch{}
+    }, iv.poll*1000);
+    return()=>clearInterval(t);
+    // eslint-disable-next-line
+  },[resKey, loadKey]);
+
+  // Chart event handlers (kept in a ref so the chart always sees fresh state)
+  const handlers=useRef({});
+  handlers.current={
+    onDraw:d=>{
+      const nd={...d, id:newId(), color:d.type==='hline'?'#3b82f6':d.type==='fib'?'#94a3b8':'#3b82f6'};
+      onUpdate(mm=>({...mm, drawings:{...mm.drawings, [symbol]:[...((mm.drawings||{})[symbol]||[]), nd]}}));
+      setTool('cursor');
+      setSelected(nd.id);
+    },
+    onAlert:price=>{
+      const last=res?.bars?.[res.bars.length-1]?.close;
+      addAlert(price, last!=null && price<last ? 'below' : 'above');
+      setTool('cursor');
+    },
+    onSelect:id=>setSelected(id),
+    onPending:v=>setPending(v),
+    onMoveLine:(id,price)=>{
+      if(id.startsWith('alert:')){
+        const aid=id.slice(6);
+        const last=res?.bars?.[res.bars.length-1]?.close;
+        onUpdate(mm=>({...mm, alerts:(mm.alerts||[]).map(a=>a.id===aid?{...a, price, condition:last!=null?(price<last?'below':'above'):a.condition, triggered:false, triggeredAt:null}:a)}));
+      } else {
+        const did=id.slice(5);
+        onUpdate(mm=>({...mm, drawings:{...mm.drawings, [symbol]:((mm.drawings||{})[symbol]||[]).map(d=>d.id===did?{...d, price}:d)}}));
+      }
+    },
+  };
+  useEffect(()=>{ if(ready && chartRef.current) chartRef.current.handlers=handlers; },[ready]);
+  useEffect(()=>{ chartRef.current?.setTool(tool); setPending(false); },[tool, ready]);
+
+  // Render
+  useEffect(()=>{
+    const c=chartRef.current; if(!c||!ready) return;
+    c.render({
+      bars:res?.bars||[], divs:res?.divs, splits:res?.splits, iv,
+      chartType:lay.chartType, volume:lay.volume!==false, log:!!lay.log, showEvents:lay.events!==false,
+      indicators:lay.indicators||[], drawings, alerts:chartAlerts, selectedId:selected,
+      fitKey:res?`${res.key}:${res.fit}`:null,
+    });
+    // eslint-disable-next-line
+  },[ready, res, lay, drawings, chartAlerts, selected]);
+
+  // Watchlist + alert-symbol quotes, every 60s while visible
+  const alertSyms=allAlerts.filter(a=>a.enabled!==false&&!a.triggered).map(a=>a.symbol);
+  const quoteSyms=[...new Set([symbol, ...(m.watchlist||[]), ...holdingSymbols, ...alertSyms])].slice(0,40);
+  const quoteKey=quoteSyms.join(',');
+  useEffect(()=>{
+    let dead=false;
+    async function tick(){
+      if(document.visibilityState!=='visible') return;
+      const q=await getPricesViaChart(quoteSyms);
+      if(dead || !Object.keys(q).length) return;
+      quotesRef.current={...quotesRef.current, ...q};
+      setQuotes(quotesRef.current);
+      onQuotes?.(q);
+    }
+    tick();
+    const t=setInterval(tick,60*1000);
+    return()=>{ dead=true; clearInterval(t); };
+    // eslint-disable-next-line
+  },[quoteKey]);
+
+  function addAlert(price, cond, note=''){
+    const p=Number(price);
+    if(!(p>0)) return;
+    const a={id:newId(), symbol, condition:cond, price:p, note, enabled:true, triggered:false, triggeredAt:null, createdAt:new Date().toISOString()};
+    onUpdate(mm=>({...mm, alerts:[...(mm.alerts||[]), a]}));
+    toast?.(`Alert set: ${symbol} ${cond} ${mkFmt(p,mkDigits(p))}`,'ok');
+    if(typeof Notification!=='undefined' && Notification.permission==='default') requestNotificationPermission();
+  }
+  const patchAlert=(id,p)=>onUpdate(mm=>({...mm, alerts:(mm.alerts||[]).map(a=>a.id===id?{...a,...p}:a)}));
+  const deleteAlert=id=>onUpdate(mm=>({...mm, alerts:(mm.alerts||[]).filter(a=>a.id!==id)}));
+  const deleteDrawing=id=>{
+    onUpdate(mm=>({...mm, drawings:{...mm.drawings, [symbol]:((mm.drawings||{})[symbol]||[]).filter(d=>d.id!==id)}}));
+    if(selected===id) setSelected(null);
+  };
+  const patchDrawing=(id,p)=>onUpdate(mm=>({...mm, drawings:{...mm.drawings, [symbol]:((mm.drawings||{})[symbol]||[]).map(d=>d.id===id?{...d,...p}:d)}}));
+  const pickSymbol=s=>{ setLay({symbol:s}); setTool('cursor'); };
+
+  // Keyboard: type to search, Esc cancels, Alt+H/T/R/F/A tools, Del deletes
+  useEffect(()=>{
+    function onKey(e){
+      const tg=e.target, tag=(tg?.tagName||'').toLowerCase();
+      if(tag==='input'||tag==='textarea'||tag==='select'||tg?.isContentEditable) return;
+      if(document.querySelector('.modal-bg')) return;
+      if(e.key==='Escape'){ setTool('cursor'); setSelected(null); if(full) setFull(false); return; }
+      if((e.key==='Delete'||e.key==='Backspace') && selected){
+        e.preventDefault();
+        if(drawings.some(d=>d.id===selected)) deleteDrawing(selected);
+        else if(allAlerts.some(a=>a.id===selected)) deleteAlert(selected);
+        setSelected(null);
+        return;
+      }
+      if(e.altKey && !e.ctrlKey && !e.metaKey){
+        const code=(e.code||'').replace('Key','').toLowerCase();
+        const t=MK_TOOLS.find(x=>x.key && x.key===code);
+        if(t){ e.preventDefault(); setTool(t.id); }
+        return;
+      }
+      if(!e.ctrlKey && !e.metaKey && e.key.length===1 && /[a-z0-9^]/i.test(e.key)){
+        e.preventDefault();
+        searchApi.current?.openWith(e.key.toUpperCase());
+      }
+    }
+    window.addEventListener('keydown',onKey);
+    return()=>window.removeEventListener('keydown',onKey);
+  });
+
+  function screenshot(){
+    try{
+      const cv=chartRef.current?.screenshot(); if(!cv) return;
+      cv.toBlob(b=>{
+        if(!b) return;
+        const a=document.createElement('a');
+        a.href=URL.createObjectURL(b);
+        a.download=`${symbol}-${iv.id}-${today()}.png`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+      });
+    }catch(e){ toast?.('Screenshot failed','err'); }
+  }
+
+  const bars=res?.bars||[];
+  const lastBar=bars[bars.length-1];
+  const q=quotes[symbol]||prices?.[symbol];
+  const lastPrice=iv.intraday?(lastBar?.close??q?.price):(q?.price??lastBar?.close);
+  const dayPct=q?.pct;
+  const digits=mkDigits(lastPrice);
+  const toolHint=tool==='hline'?'Click to place a horizontal line'
+    :tool==='alert'?'Click a price level to set an alert there'
+    :(tool==='trend'||tool==='ray'||tool==='fib')?(pending?'Click the second point':'Click the first point')
+    :null;
+  const curSide=side;
+  const sortedAlerts=[...allAlerts].sort((a,b)=>(a.symbol===symbol?0:1)-(b.symbol===symbol?0:1)||a.symbol.localeCompare(b.symbol));
+  const watch=m.watchlist||[];
+  const heldOnly=holdingSymbols.filter(s=>!watch.includes(s));
+
+  const qRow=(s,removable)=>{
+    const qq=quotes[s]||prices?.[s];
+    const up=(qq?.pct||0)>=0;
+    return(
+      <div key={s} className={`mk-wrow${s===symbol?' on':''}`} onClick={()=>pickSymbol(s)}>
+        <b className="mk-wsym">{s}</b>
+        <span className="mk-wpx">{qq?.price!=null?mkFmt(qq.price,mkDigits(qq.price)):'—'}</span>
+        <span className="mk-wpct" style={{color:qq?.pct==null?'var(--dim)':(up?MK_UP:MK_DN)}}>{qq?.pct==null?'':(up?'+':'')+qq.pct.toFixed(2)+'%'}</span>
+        {removable && <button className="mk-x" title="Remove" onClick={e=>{ e.stopPropagation(); onUpdate(mm=>({...mm, watchlist:(mm.watchlist||[]).filter(x=>x!==s)})); }}>✕</button>}
+      </div>
+    );
+  };
+
+  return(
+    <div className={`mk${full?' mk-full':''}`}>
+      <div className="mk-top">
+        <MkSymbolSearch symbol={symbol} onPick={pickSymbol} apiRef={searchApi}/>
+        <div className="mk-ctrls">
+        <div className="mk-seg">
+          {MK_INTERVALS.map(x=>(
+            <button key={x.id} className={x.id===iv.id?'on':''} onClick={()=>setLay({interval:x.id})} title={x.id}>{x.label}</button>
+          ))}
+        </div>
+        <select className="mk-sel" value={lay.chartType} onChange={e=>setLay({chartType:e.target.value})} title="Chart style">
+          {MK_CHART_TYPES.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}
+        </select>
+        <button className="mk-btn" onClick={()=>setShowInd(true)} title="Indicators">ƒx Indicators</button>
+        <button className={`mk-btn${lay.log?' on':''}`} onClick={()=>setLay({log:!lay.log})} title="Logarithmic price scale">Log</button>
+        <button className="mk-btn" onClick={()=>chartRef.current?.resetView()} title="Reset view">⟲</button>
+        <button className="mk-btn" onClick={()=>chartRef.current?.fit()} title="Show all history">↔</button>
+        <button className="mk-btn" onClick={screenshot} title="Save chart as PNG">📷</button>
+        <button className={`mk-btn${full?' on':''}`} onClick={()=>setFull(f=>!f)} title="Fullscreen (Esc to exit)">⛶</button>
+        </div>
+      </div>
+
+      <div className="mk-body">
+        <div className="mk-chartcol">
+          <div className="mk-head">
+            <b style={{fontSize:15}}>{symbol}</b>
+            <span className="mk-head-name">{res?.meta?.name && res.meta.name!==symbol?res.meta.name:''}{res?.meta?.exchange?` · ${res.meta.exchange}`:''}{res?.meta?.currency?` · ${res.meta.currency}`:''}</span>
+            {lastPrice!=null && <b style={{fontSize:15,marginLeft:'auto'}}>{mkFmt(lastPrice,digits)}</b>}
+            {dayPct!=null && <span style={{fontWeight:700,fontSize:12,color:dayPct>=0?MK_UP:MK_DN}}>{dayPct>=0?'+':''}{dayPct.toFixed(2)}%</span>}
+            {!watch.includes(symbol) && <button className="mk-btn" style={{padding:'2px 8px'}} onClick={()=>onUpdate(mm=>({...mm, watchlist:[...(mm.watchlist||[]), symbol]}))} title="Add to watchlist">＋ Watch</button>}
+          </div>
+          <div className="mk-chartwrap">
+            <div className="mk-tools">
+              {MK_TOOLS.map(t=>(
+                <button key={t.id} className={`mk-tool${tool===t.id?' on':''}`} title={t.label} onClick={()=>setTool(tool===t.id&&t.id!=='cursor'?'cursor':t.id)}>{t.icon}</button>
+              ))}
+              <div style={{flex:1}}/>
+              <button className="mk-tool" title="Delete selected drawing (Del)" disabled={!selected} onClick={()=>{ if(drawings.some(d=>d.id===selected)) deleteDrawing(selected); else if(allAlerts.some(a=>a.id===selected)) deleteAlert(selected); setSelected(null); }}>⌫</button>
+              <button className="mk-tool" title="Remove all drawings on this symbol" disabled={!drawings.length} onClick={async()=>{ if(await uiConfirm(`Remove all ${drawings.length} drawing(s) on ${symbol}?`,{title:'Clear drawings',okLabel:'Remove'})) onUpdate(mm=>({...mm, drawings:{...mm.drawings, [symbol]:[]}})); }}>🗑</button>
+            </div>
+            <div className="mk-canvas">
+              <div ref={elRef} style={{position:'absolute',inset:0}}/>
+              {ready && <MkLegend chartRef={chartRef} ready={ready} onEdit={()=>setShowInd(true)}
+                onRemove={id=>setLay({indicators:(lay.indicators||[]).filter(x=>x.id!==id)})}
+                onToggle={id=>setLay({indicators:(lay.indicators||[]).map(x=>x.id===id?{...x,hidden:!x.hidden}:x)})}/>}
+              {toolHint && <div className="mk-hint">{toolHint} · <span style={{opacity:.7}}>Esc to cancel</span></div>}
+              {(loading||!ready) && !libErr && <div className="mk-over"><span className="spin spin-sm"/> Loading {symbol}…</div>}
+              {(libErr||(err&&!loading)) && (
+                <div className="mk-over" style={{flexDirection:'column',gap:10}}>
+                  <div style={{color:'var(--red)'}}>{libErr||err}</div>
+                  <button className="btn btn-ghost btn-sm" onClick={()=>{ if(libErr) location.reload(); else setReloadTick(x=>x+1); }}>Retry</button>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="mk-side">
+          <div className="mk-tabs">
+            {[['watch','Watchlist'],['alerts',`Alerts${allAlerts.filter(a=>a.enabled!==false&&!a.triggered).length?' ('+allAlerts.filter(a=>a.enabled!==false&&!a.triggered).length+')':''}`],['draw',`Drawings${drawings.length?' ('+drawings.length+')':''}`]].map(([k,l])=>(
+              <button key={k} className={curSide===k?'on':''} onClick={()=>setSide(k)}>{l}</button>
+            ))}
+          </div>
+          <div className="mk-sidebody">
+            {curSide==='watch' && (
+              <>
+                <form className="mk-add" onSubmit={e=>{ e.preventDefault(); const s=newWatch.trim().toUpperCase(); if(s && !watch.includes(s)) onUpdate(mm=>({...mm, watchlist:[...(mm.watchlist||[]), s]})); setNewWatch(''); }}>
+                  <input value={newWatch} onChange={e=>setNewWatch(e.target.value)} placeholder="Add symbol (e.g. TSLA, ETH-USD, ^GSPC)" autoCapitalize="characters"/>
+                  <button className="btn btn-primary btn-sm" type="submit">＋</button>
+                </form>
+                {watch.length===0 && <div className="mk-empty">Your watchlist is empty.</div>}
+                {watch.map(s=>qRow(s,true))}
+                {heldOnly.length>0 && <div className="mk-sec" style={{margin:'12px 0 4px'}}>Holdings</div>}
+                {heldOnly.map(s=>qRow(s,false))}
+                <div className="mk-note">Quotes refresh every minute while this page is open.</div>
+              </>
+            )}
+            {curSide==='alerts' && (
+              <>
+                <div className="mk-sec">New alert · {symbol}</div>
+                <div className="mk-add">
+                  <select value={alertCond} onChange={e=>setAlertCond(e.target.value)} style={{width:96}}>
+                    <option value="above">▲ Above</option>
+                    <option value="below">▼ Below</option>
+                  </select>
+                  <input type="number" step="any" min="0" value={alertPrice} placeholder={lastPrice!=null?mkFmt(lastPrice,digits).replace(/,/g,''):'Price'} onChange={e=>setAlertPrice(e.target.value)}/>
+                </div>
+                <div className="mk-add">
+                  <input value={alertNote} onChange={e=>setAlertNote(e.target.value)} placeholder="Note (optional)"/>
+                  <button className="btn btn-primary btn-sm" disabled={!(Number(alertPrice)>0)} onClick={()=>{ addAlert(alertPrice, alertCond, alertNote.trim()); setAlertPrice(''); setAlertNote(''); }}>Add</button>
+                </div>
+                <div className="mk-note" style={{marginTop:0}}>Tip: pick 🔔 in the chart toolbar and click a price level. Drag an alert line to move it.</div>
+                {sortedAlerts.length===0 && <div className="mk-empty">No alerts yet.</div>}
+                {sortedAlerts.map(a=>{
+                  const st=a.triggered?'Triggered':(a.enabled===false?'Paused':'Armed');
+                  const stc=a.triggered?'#fcd34d':(a.enabled===false?'#94a3b8':'#86efac');
+                  return(
+                    <div key={a.id} className={`mk-arow${a.symbol===symbol?' cur':''}${selected===a.id?' sel':''}`} onClick={()=>{ if(a.symbol!==symbol) pickSymbol(a.symbol); setSelected(a.id); }}>
+                      <div style={{display:'flex',alignItems:'center',gap:6}}>
+                        <b>{a.symbol}</b>
+                        <span>{a.condition==='above'?'▲ above':'▼ below'}</span>
+                        <b>{mkFmt(a.price,mkDigits(a.price))}</b>
+                        <span className="tag" style={{marginLeft:'auto',background:'rgba(148,163,184,.12)',color:stc}}>{st}</span>
+                      </div>
+                      {(a.note||a.triggered) && <div style={{fontSize:10,color:'var(--dim)',marginTop:3}}>{a.note}{a.note&&a.triggered?' · ':''}{a.triggered?`hit ${a.triggeredPrice!=null?mkFmt(a.triggeredPrice,mkDigits(a.triggeredPrice))+' ':''}${a.triggeredAt?new Date(a.triggeredAt).toLocaleString():''}`:''}</div>}
+                      <div style={{display:'flex',gap:4,marginTop:6}} onClick={e=>e.stopPropagation()}>
+                        {a.triggered && <button className="btn btn-ghost btn-sm" onClick={()=>patchAlert(a.id,{triggered:false,triggeredAt:null,triggeredPrice:null})}>Re-arm</button>}
+                        {!a.triggered && <button className="btn btn-ghost btn-sm" onClick={()=>patchAlert(a.id,{enabled:a.enabled===false})}>{a.enabled===false?'Resume':'Pause'}</button>}
+                        <button className="btn-del" style={{marginLeft:'auto'}} onClick={()=>deleteAlert(a.id)} title="Delete">✕</button>
+                      </div>
+                    </div>
+                  );
+                })}
+                {(holdingAlerts||[]).length>0 && <div className="mk-note">Holding alerts (set from Holdings ▸ 📈) also show on the chart as grey-labelled lines.</div>}
+                <div className="mk-note">Alerts are checked while the app is open: every minute on this page, every few minutes elsewhere. Enable notifications in Settings to get them as system notifications.</div>
+              </>
+            )}
+            {curSide==='draw' && (
+              <>
+                {drawings.length===0 && <div className="mk-empty">No drawings on {symbol}. Pick a tool on the left of the chart.</div>}
+                {drawings.map(d=>(
+                  <div key={d.id} className={`mk-arow${selected===d.id?' sel':''}`} onClick={()=>setSelected(d.id)}>
+                    <div style={{display:'flex',alignItems:'center',gap:8}}>
+                      <input type="color" value={d.color||'#3b82f6'} onClick={e=>e.stopPropagation()} onChange={e=>patchDrawing(d.id,{color:e.target.value})} style={{width:22,height:22,padding:0,border:'none',background:'none'}}/>
+                      <b>{({hline:'Horizontal line',trend:'Trend line',ray:'Ray',fib:'Fib retracement'})[d.type]||d.type}</b>
+                      <span style={{color:'var(--muted)',fontSize:11}}>
+                        {d.type==='hline'?mkFmt(d.price,mkDigits(d.price)):`${mkFmt(d.p1.price,mkDigits(d.p1.price))} → ${mkFmt(d.p2.price,mkDigits(d.p2.price))}`}
+                      </span>
+                      <button className="btn-del" style={{marginLeft:'auto'}} onClick={e=>{ e.stopPropagation(); deleteDrawing(d.id); }} title="Delete">✕</button>
+                    </div>
+                    {d.type==='hline' && (
+                      <div style={{display:'flex',gap:4,marginTop:6}} onClick={e=>e.stopPropagation()}>
+                        <button className="btn btn-ghost btn-sm" onClick={()=>{ const last=lastBar?.close; addAlert(d.price, last!=null&&d.price<last?'below':'above', 'from line'); }}>🔔 Alert on this level</button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                <div className="mk-note">Drawings are saved per symbol and sync with your account. Click a line on the chart to select it; Delete removes it. Horizontal lines can be dragged.</div>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+      {showInd && <MkIndicatorDialog layout={lay} onChange={setLay} onClose={()=>setShowInd(false)}/>}
     </div>
   );
 }
@@ -5523,6 +6892,7 @@ function App(){
       });
       // Evaluate price alerts + EMA crosses across ALL portfolios
       evaluateTriggers(prevPrices, p).catch(err=>console.warn('[Triggers]', err));
+      evaluateMarketAlerts(p);
     }finally{setLoading(false);}
   },[]);
 
@@ -5673,6 +7043,69 @@ function App(){
   // Replace a holding wholesale (used by StockChartModal for alerts + emaTriggers edits)
   const updateHolding=(next)=>withPortfolio(p=>({...p,holdings:p.holdings.map(h=>h.id===next.id?next:h)}));
 
+  // ── Markets (charting terminal) ──
+  const markets=useMemo(()=>mkNormalize(data.markets, portfolioSymbols),[data.markets, symbolKey]);
+  const updMarkets=useCallback(fn=>{
+    setData(prev=>{
+      const syms=[]; for(const pf of prev.portfolios||[]) for(const h of pf.holdings||[]) if(h.symbol) syms.push(h.symbol);
+      const next={...prev, markets:fn(mkNormalize(prev.markets, syms))};
+      saveData(next);
+      return next;
+    });
+  },[]);
+  const openInMarkets=useCallback(sym=>{
+    updMarkets(m=>({...m, layout:{...m.layout, symbol:sym}}));
+    setTab('markets');
+  },[updMarkets]);
+  // Holding-level alerts across all portfolios, drawn read-only on the chart
+  const holdingAlertList=useMemo(()=>{
+    const out=[];
+    for(const p of data.portfolios) for(const h of (p.holdings||[])) for(const a of (h.alerts||[])) out.push({...a, symbol:h.symbol});
+    return out;
+  },[data.portfolios]);
+  // Fire any armed Markets alert whose level has been reached. Alerts are
+  // one-shot: once fired they're flagged `triggered` until re-armed.
+  const evaluateMarketAlerts=useCallback(quoteMap=>{
+    const alerts=dataRef.current?.markets?.alerts;
+    if(!alerts?.length || !quoteMap) return;
+    const fired=new Map();
+    for(const a of alerts){
+      if(a.enabled===false || a.triggered) continue;
+      const curr=quoteMap[a.symbol]?.price;
+      const p=Number(a.price);
+      if(curr==null || !(p>0)) continue;
+      if(a.condition==='above' ? curr>=p : curr<=p){
+        fired.set(a.id, curr);
+        const d=mkDigits(p);
+        notify(
+          `🔔 ${a.symbol} ${a.condition==='above'?'above':'below'} ${mkFmt(p,d)}`,
+          `Price ${mkFmt(curr,d)} reached your alert level${a.note?' — '+a.note:''}`,
+          `malert-${a.id}`,
+        );
+      }
+    }
+    if(!fired.size) return;
+    setData(prev=>{
+      const m=prev.markets; if(!m) return prev;
+      const next={...prev, markets:{...m, alerts:(m.alerts||[]).map(a=>fired.has(a.id)?{...a, triggered:true, triggeredAt:new Date().toISOString(), triggeredPrice:fired.get(a.id)}:a)}};
+      saveData(next);
+      return next;
+    });
+  },[]);
+  // Background alert check while on other tabs (the Markets page polls itself)
+  const armedAlertSyms=[...new Set((data.markets?.alerts||[]).filter(a=>a.enabled!==false&&!a.triggered).map(a=>a.symbol))].join(',');
+  useEffect(()=>{
+    if(!armedAlertSyms || tab==='markets') return;
+    const syms=armedAlertSyms.split(',');
+    const tick=async()=>{
+      if(document.visibilityState!=='visible') return;
+      try{ evaluateMarketAlerts(await getPricesViaChart(syms)); }catch{}
+    };
+    const first=setTimeout(tick,5000);
+    const t=setInterval(tick,3*60*1000);
+    return()=>{ clearTimeout(first); clearInterval(t); };
+  },[armedAlertSyms, tab, evaluateMarketAlerts]);
+
   // Live indicator: is a background news fetch currently running?
   const[newsFetching,setNewsFetching]=useState(false);
   useEffect(()=>{
@@ -5686,6 +7119,7 @@ function App(){
     {id:'dashboard',icon:'📊',label:'Dashboard'},
     {id:'holdings',icon:'💼',label:'Holdings'},
     {id:'charts',icon:'📈',label:'Charts'},
+    {id:'markets',icon:'🕯️',label:'Markets'},
     {id:'news',icon:'📰',label:'News',badge:newsFetching?'⟳':null},
     {id:'settings',icon:'⚙️',label:'Settings'},
   ];
@@ -5739,8 +7173,9 @@ function App(){
       <main className="main">
         {tab==='home'&&<HomeDashboard portfolios={data.portfolios}prices={prices}loading={loading}history={history}onSwitch={id=>{switchPortfolio(id);setTab('dashboard');}}/>}
         {tab==='dashboard'&&<Dashboard portfolio={activePortfolio}prices={prices}loading={loading}onRefresh={refreshForce}history={history[activePortfolio?.id]||[]}/>}
-        {tab==='holdings'&&<HoldingsPage portfolio={activePortfolio}prices={prices}loading={loading}onAdd={addHolding}onImportBulk={importHoldings}onAddTrade={addTrade}onAddDividend={addDividend}onDeleteTrade={deleteTrade}onDeleteDividend={deleteDividend}onDeleteHolding={deleteHolding}onRefresh={refreshForce}onSetPhoto={addPhoto}onSetTags={setHoldingTags}onSetTarget={setHoldingTarget}onUpdateHolding={updateHolding}/>}
+        {tab==='holdings'&&<HoldingsPage portfolio={activePortfolio}prices={prices}loading={loading}onAdd={addHolding}onImportBulk={importHoldings}onAddTrade={addTrade}onAddDividend={addDividend}onDeleteTrade={deleteTrade}onDeleteDividend={deleteDividend}onDeleteHolding={deleteHolding}onRefresh={refreshForce}onSetPhoto={addPhoto}onSetTags={setHoldingTags}onSetTarget={setHoldingTarget}onUpdateHolding={updateHolding}onOpenMarkets={openInMarkets}/>}
         {tab==='charts'&&<ChartsPage portfolio={activePortfolio}prices={prices}history={history[activePortfolio?.id]||[]}/>}
+        {tab==='markets'&&<MarketsPage markets={markets} onUpdate={updMarkets} prices={prices} holdingSymbols={portfolioSymbols} holdingAlerts={holdingAlertList} onQuotes={evaluateMarketAlerts} toast={toast}/>}
         {tab==='news'&&<NewsPage portfolio={activePortfolio}/>}
         {tab==='settings'&&<SettingsPage data={data}onRenamePortfolio={renamePortfolio}onDeletePortfolio={deletePortfolio}onAddPortfolio={addPortfolio}onClearAll={()=>{setData(defaultData());setPrices({});saveData(defaultData());toast('All data cleared');}} onSetCurrency={ccy=>{upd(d=>({...d,displayCurrency:ccy}));toast(`Display currency: ${ccy}`,'ok');}} user={user} syncing={syncing}/>}
       </main>
