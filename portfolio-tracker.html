@@ -391,6 +391,7 @@
     .mk-search { position:relative; width:200px; flex-shrink:0; }
     .mk-search input { width:100%; background:var(--bg2); border:1px solid var(--border); border-radius:var(--rs); padding:7px 10px 7px 30px; color:var(--text); font-size:13px; font-weight:700; outline:none; text-transform:uppercase; }
     .mk-search input:focus { border-color:var(--blue); }
+    .mk-search input::placeholder { text-transform:none; font-weight:500; color:var(--dim); }
     .mk-search-i { position:absolute; left:9px; top:50%; transform:translateY(-50%); font-size:12px; opacity:.6; pointer-events:none; }
     .mk-drop { position:absolute; top:calc(100% + 4px); left:0; width:min(440px,92vw); background:var(--bg2); border:1px solid var(--border); border-radius:var(--rs); z-index:320; box-shadow:0 10px 30px rgba(0,0,0,.5); max-height:340px; overflow-y:auto; }
     .mk-drop-row { display:flex; gap:10px; align-items:center; padding:8px 12px; font-size:12px; cursor:pointer; }
@@ -430,15 +431,57 @@
     .mk-sidebody { flex:1; overflow-y:auto; padding:10px; }
     .mk-add { display:flex; gap:6px; margin-bottom:8px; }
     .mk-add input, .mk-add select { flex:1; min-width:0; background:var(--bg); border:1px solid var(--border); border-radius:var(--rs); color:var(--text); padding:7px 9px; font-size:12px; outline:none; }
-    .mk-wrow { display:flex; align-items:center; gap:8px; padding:7px 8px; border-radius:6px; cursor:pointer; font-size:12px; }
+    .mk-wl-add { display:flex; gap:6px; margin-bottom:8px; }
+    .mk-search.mk-search-add { width:auto; flex:1; min-width:0; }
+    .mk-search.mk-search-add input { background:var(--bg); font-weight:600; padding-left:28px; }
+    .mk-search.mk-search-add .mk-drop { width:100%; min-width:240px; }
+    .mk-search-add .mk-drop-row b { min-width:64px!important; }
+    .mk-undo { display:flex; align-items:center; gap:6px; font-size:12px; background:rgba(59,130,246,.12); border:1px solid rgba(59,130,246,.3); color:var(--text); border-radius:var(--rs); padding:6px 10px; margin-bottom:8px; }
+    .mk-undo button { margin-left:auto; background:none; border:none; color:var(--blue); font-weight:700; cursor:pointer; font-size:12px; }
+    .mk-whead, .mk-wrow { display:grid; grid-template-columns:minmax(0,1fr) 76px 62px 18px; gap:6px; align-items:center; }
+    .mk-wl.editing .mk-whead, .mk-wl.editing .mk-wrow { grid-template-columns:minmax(0,1fr) 76px 86px; }
+    .mk-whead { font-size:10px; font-weight:700; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; padding:0 8px 4px; border-bottom:1px solid var(--border); margin-bottom:4px; }
+    .mk-wrow { padding:6px 8px; border-radius:6px; cursor:pointer; font-size:12px; min-height:40px; }
     .mk-wrow:hover { background:rgba(148,163,184,.08); }
     .mk-wrow.on { background:rgba(59,130,246,.14); }
-    .mk-wsym { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-    .mk-wpx { font-variant-numeric:tabular-nums; }
-    .mk-wpct { width:62px; text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
-    .mk-x { background:none; border:none; color:var(--dim); cursor:pointer; font-size:11px; padding:0 2px; visibility:hidden; }
+    .mk-wsym { min-width:0; }
+    .mk-wsym-t { display:flex; align-items:center; gap:5px; }
+    .mk-wsym-t b { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .mk-held { color:var(--blue); font-size:8px; }
+    .mk-wname { font-size:10px; color:var(--dim); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:1px; }
+    .mk-wpx { text-align:right; font-variant-numeric:tabular-nums; border-radius:4px; padding:1px 3px; }
+    .mk-flash-up { animation:mkFlashUp 1.3s ease-out; }
+    .mk-flash-dn { animation:mkFlashDn 1.3s ease-out; }
+    @keyframes mkFlashUp { 0%,30% { background:rgba(34,197,94,.45); color:#fff; } 100% { background:transparent; } }
+    @keyframes mkFlashDn { 0%,30% { background:rgba(239,68,68,.45); color:#fff; } 100% { background:transparent; } }
+    .mk-wchg { display:flex; flex-direction:column; align-items:flex-end; font-variant-numeric:tabular-nums; line-height:1.25; }
+    .mk-wchg small { font-size:10px; opacity:.8; }
+    .mk-wact { display:flex; justify-content:center; }
+    .mk-x { background:none; border:none; color:var(--dim); cursor:pointer; font-size:11px; padding:2px; visibility:hidden; }
+    .mk-x:hover { color:var(--red); }
     .mk-wrow:hover .mk-x { visibility:visible; }
-    @media (hover:none) { .mk-x { visibility:visible; } }
+    @media (hover:none) { .mk-x { display:none; } }
+    .mk-wedit { display:flex; justify-content:flex-end; gap:3px; }
+    .mk-wedit button { width:26px; height:26px; background:var(--bg); border:1px solid var(--border); border-radius:5px; color:var(--muted); cursor:pointer; font-size:10px; }
+    .mk-wedit button:disabled { opacity:.3; cursor:default; }
+    .mk-wedit button.del { color:var(--red); }
+    .mk-det { margin-top:14px; padding:12px; background:var(--bg); border-radius:var(--rs); font-size:12px; }
+    .mk-det-sym { display:flex; align-items:baseline; gap:8px; }
+    .mk-det-sym b { font-size:15px; }
+    .mk-det-sym span { font-size:10px; color:var(--dim); }
+    .mk-det-name { color:var(--muted); margin-top:2px; }
+    .mk-det-px { display:flex; align-items:baseline; gap:8px; margin:8px 0 4px; flex-wrap:wrap; }
+    .mk-det-px b { font-size:20px; font-variant-numeric:tabular-nums; }
+    .mk-det-px span { font-weight:600; font-variant-numeric:tabular-nums; }
+    .mk-range { margin-top:10px; }
+    .mk-range-h { font-size:10px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; margin-bottom:5px; }
+    .mk-range-bar { position:relative; height:4px; border-radius:2px; background:linear-gradient(90deg,rgba(239,68,68,.5),rgba(148,163,184,.35),rgba(34,197,94,.5)); }
+    .mk-range-bar i { position:absolute; top:50%; width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:var(--text); box-shadow:0 0 0 2px var(--bg); }
+    .mk-range-v { display:flex; justify-content:space-between; font-size:10px; color:var(--muted); margin-top:4px; font-variant-numeric:tabular-nums; }
+    .mk-stats { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; margin-top:12px; }
+    .mk-stats div { display:flex; flex-direction:column; gap:1px; min-width:0; }
+    .mk-stats span { font-size:10px; color:var(--dim); }
+    .mk-stats b { font-variant-numeric:tabular-nums; overflow:hidden; text-overflow:ellipsis; }
     .mk-arow { background:var(--bg); border:1px solid transparent; border-radius:var(--rs); padding:8px 10px; margin-bottom:6px; font-size:12px; cursor:pointer; }
     .mk-arow.cur { border-color:rgba(245,158,11,.25); }
     .mk-arow.sel { border-color:var(--blue); }
@@ -534,7 +577,7 @@ const { useState, useEffect, useRef, useCallback, useMemo } = React;
 /* ─── constants ─── */
 // VERSION marker — if you don't see this log in the console, the browser
 // is running cached old code. Build timestamp updated on each edit.
-const APP_VERSION='v8.0-2026-12-09';
+const APP_VERSION='v8.1-2026-12-09';
 console.log('%c🚀 Portfolio Tracker '+APP_VERSION,'background:#3b82f6;color:white;padding:4px 10px;border-radius:4px;font-weight:bold;font-size:14px');
 console.log('%cOrigin: '+location.origin+(location.protocol==='file:'?' ⚠️ (use start-portfolio-tracker.bat to run via localhost)':' ✓'),'color:'+(location.protocol==='file:'?'#ef4444':'#22c55e')+';font-weight:bold');
 const STORE='ptv3', STORE_OLD='ptv2';
@@ -875,6 +918,12 @@ async function getPricesViaChart(symbols){
           price,change,pct,
           name:sym, marketCap:null,
           asOf:today(), fetchedAt:Date.now(),
+          // Extra detail used by the Markets watchlist
+          longName:meta.longName||meta.shortName||null, prevClose:prev,
+          dayHigh:meta.regularMarketDayHigh??null, dayLow:meta.regularMarketDayLow??null,
+          volume:meta.regularMarketVolume??null,
+          hi52:meta.fiftyTwoWeekHigh??null, lo52:meta.fiftyTwoWeekLow??null,
+          exchange:meta.fullExchangeName||meta.exchangeName||null, currency:meta.currency||null,
         }];
       }catch{return null;}
     }));
@@ -6148,7 +6197,7 @@ function mkNormalize(m, symbols){
   return{...d, ...m, layout:{...d.layout, ...(m.layout||{})}};
 }
 
-function MkSymbolSearch({symbol, onPick, apiRef}){
+function MkSymbolSearch({symbol, onPick, apiRef, placeholder, className=''}){
   const[q,setQ]=useState('');
   const[open,setOpen]=useState(false);
   const[res,setRes]=useState([]);
@@ -6175,9 +6224,9 @@ function MkSymbolSearch({symbol, onPick, apiRef}){
     setQ(''); setOpen(false); inp.current?.blur();
   }
   return(
-    <div className="mk-search">
-      <span className="mk-search-i">🔍</span>
-      <input ref={inp} value={open?q:symbol} spellCheck={false} autoCapitalize="characters" autoComplete="off"
+    <div className={`mk-search ${className}`}>
+      <span className="mk-search-i">{className.includes('mk-search-add')?'＋':'🔍'}</span>
+      <input ref={inp} value={open?q:symbol} placeholder={placeholder} spellCheck={false} autoCapitalize="characters" autoComplete="off"
         onFocus={()=>{ setOpen(true); setQ(''); }}
         onBlur={()=>setTimeout(()=>setOpen(false),150)}
         onChange={e=>setQ(e.target.value)}
@@ -6295,7 +6344,175 @@ function MkIndicatorDialog({layout, onChange, onClose}){
   );
 }
 
-function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, onQuotes, toast}){
+
+// Flash a row's price green/red for a moment when a new quote changes it
+function useMkFlash(quotes){
+  const prev=useRef({}), n=useRef(0);
+  const[fl,setFl]=useState({});
+  useEffect(()=>{
+    const next={};
+    for(const [s,q] of Object.entries(quotes||{})){
+      const p=prev.current[s];
+      if(p!=null && q?.price!=null && q.price!==p) next[s]={dir:q.price>p?'up':'dn', n:++n.current};
+    }
+    prev.current=Object.fromEntries(Object.entries(quotes||{}).map(([s,q])=>[s,q?.price]));
+    if(!Object.keys(next).length) return;
+    setFl(f=>({...f,...next}));
+    setTimeout(()=>setFl(f=>{ const g={...f}; for(const k in next) if(g[k]?.n===next[k].n) delete g[k]; return g; }),1400);
+  },[quotes]);
+  return fl;
+}
+
+function MkRange({label, lo, hi, cur, digits}){
+  if(lo==null||hi==null||!(hi>=lo)) return null;
+  const pos=cur==null||hi===lo?null:Math.max(0,Math.min(100,(cur-lo)/(hi-lo)*100));
+  return(
+    <div className="mk-range">
+      <div className="mk-range-h"><span>{label}</span></div>
+      <div className="mk-range-bar">{pos!=null && <i style={{left:`${pos}%`}}/>}</div>
+      <div className="mk-range-v"><span>{mkFmt(lo,digits)}</span><span>{mkFmt(hi,digits)}</span></div>
+    </div>
+  );
+}
+
+function MkDetails({symbol, q, meta, position, livePrice}){
+  const price=livePrice??q?.price;
+  const d=mkDigits(price);
+  const up=(q?.change??0)>=0;
+  const name=q?.longName||(meta?.name&&meta.name!==symbol?meta.name:'');
+  const exch=[q?.exchange||meta?.exchange, q?.currency||meta?.currency].filter(Boolean).join(' · ');
+  const pos=position;
+  const val=pos&&price!=null?pos.shares*price:null;
+  const pl=val!=null?val-pos.cost:null;
+  return(
+    <div className="mk-det">
+      <div className="mk-det-sym"><b>{symbol}</b>{exch && <span>{exch}</span>}</div>
+      {name && <div className="mk-det-name">{name}</div>}
+      {price!=null && (
+        <div className="mk-det-px">
+          <b>{mkFmt(price,d)}</b>
+          {q?.change!=null && <span style={{color:up?MK_UP:MK_DN}}>{up?'+':''}{mkFmt(q.change,d)} ({up?'+':''}{q.pct.toFixed(2)}%)</span>}
+        </div>
+      )}
+      <MkRange label="Day range" lo={q?.dayLow} hi={q?.dayHigh} cur={price} digits={d}/>
+      <MkRange label="52-week range" lo={q?.lo52} hi={q?.hi52} cur={price} digits={d}/>
+      <div className="mk-stats">
+        <div><span>Prev close</span><b>{mkFmt(q?.prevClose,d)}</b></div>
+        <div><span>Volume</span><b>{q?.volume?mkFmtVol(q.volume):'—'}</b></div>
+      </div>
+      {pos && (
+        <>
+          <div className="mk-sec" style={{margin:'12px 0 6px'}}>Your position</div>
+          <div className="mk-stats">
+            <div><span>Shares</span><b>{mkFmt(pos.shares,pos.shares%1?4:0)}</b></div>
+            <div><span>Avg cost</span><b>{mkFmt(pos.avgCost,mkDigits(pos.avgCost))}</b></div>
+            <div><span>Value</span><b>{mkFmt(val,2)}</b></div>
+            <div><span>Unrealized</span><b style={{color:pl==null?undefined:(pl>=0?MK_UP:MK_DN)}}>{pl==null?'—':`${pl>=0?'+':''}${mkFmt(pl,2)} (${pos.cost?((pl/pos.cost)*100).toFixed(2):'0.00'}%)`}</b></div>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+function MkWatchlist({watch, held, quotes, prices, symbol, onPick, onUpdate, toast, positions, meta, livePrice}){
+  const[edit,setEdit]=useState(false);
+  const[undo,setUndo]=useState(null); // {sym, idx}
+  const[adding,setAdding]=useState(false);
+  const flash=useMkFlash(quotes);
+  useEffect(()=>{ if(!undo) return; const t=setTimeout(()=>setUndo(null),6000); return()=>clearTimeout(t); },[undo]);
+  const quoteOf=s=>quotes[s]||prices?.[s]||null;
+
+  async function add(s){
+    if(!s) return;
+    if(watch.includes(s)){ toast?.(`${s} is already on your watchlist`); return; }
+    setAdding(true);
+    let ok=!!quotes[s];
+    if(!ok){ try{ ok=!!(await getPricesViaChart([s]))[s]; }catch{} }
+    setAdding(false);
+    if(!ok){ toast?.(`Couldn't find a symbol called "${s}"`,'err'); return; }
+    onUpdate(mm=>({...mm, watchlist:[...(mm.watchlist||[]).filter(x=>x!==s), s]}));
+  }
+  function remove(s){
+    const idx=watch.indexOf(s);
+    onUpdate(mm=>({...mm, watchlist:(mm.watchlist||[]).filter(x=>x!==s)}));
+    setUndo({sym:s, idx});
+  }
+  function restore(){
+    const u=undo; if(!u) return; setUndo(null);
+    onUpdate(mm=>{ const w=(mm.watchlist||[]).filter(x=>x!==u.sym); w.splice(Math.min(u.idx,w.length),0,u.sym); return{...mm, watchlist:w}; });
+  }
+  function move(s,dir){
+    onUpdate(mm=>{
+      const w=[...(mm.watchlist||[])], i=w.indexOf(s), j=i+dir;
+      if(i<0||j<0||j>=w.length) return mm;
+      [w[i],w[j]]=[w[j],w[i]];
+      return{...mm, watchlist:w};
+    });
+  }
+
+  const row=(s,removable,i)=>{
+    const q=quoteOf(s);
+    const has=q?.pct!=null;
+    const up=(q?.pct??0)>=0;
+    const col=!has?'var(--dim)':(up?MK_UP:MK_DN);
+    const d=mkDigits(q?.price);
+    const f=flash[s];
+    const name=q?.longName||(s===symbol&&meta?.name!==s?meta?.name:'')||'';
+    return(
+      <div key={s} className={`mk-wrow${s===symbol?' on':''}`} onClick={()=>onPick(s)}>
+        <div className="mk-wsym">
+          <div className="mk-wsym-t"><b>{s}</b>{positions?.[s] && <span className="mk-held" title="In your portfolio">●</span>}</div>
+          {name && <div className="mk-wname">{name}</div>}
+        </div>
+        <span key={f?.n||0} className={`mk-wpx${f?' mk-flash-'+f.dir:''}`}>{q?.price!=null?mkFmt(q.price,d):'—'}</span>
+        {edit ? (
+          <span className="mk-wedit" onClick={e=>e.stopPropagation()}>
+            {removable && <>
+              <button title="Move up" disabled={i===0} onClick={()=>move(s,-1)}>▲</button>
+              <button title="Move down" disabled={i===watch.length-1} onClick={()=>move(s,1)}>▼</button>
+              <button title="Remove" className="del" onClick={()=>remove(s)}>✕</button>
+            </>}
+          </span>
+        ) : (
+          <>
+            <span className="mk-wchg" style={{color:col}}>
+              <b>{has?(up?'+':'')+q.pct.toFixed(2)+'%':''}</b>
+              <small>{q?.change!=null?(up?'+':'')+mkFmt(q.change,d):''}</small>
+            </span>
+            <span className="mk-wact">
+              {removable && <button className="mk-x" title="Remove" onClick={e=>{ e.stopPropagation(); remove(s); }}>✕</button>}
+            </span>
+          </>
+        )}
+      </div>
+    );
+  };
+
+  return(
+    <div className={`mk-wl${edit?' editing':''}`}>
+      <div className="mk-wl-add">
+        <MkSymbolSearch symbol="" placeholder={adding?'Checking…':'Add symbol…'} onPick={add} className="mk-search-add"/>
+        <button className={`mk-btn${edit?' on':''}`} onClick={()=>setEdit(e=>!e)} title="Reorder or remove symbols">{edit?'Done':'Edit'}</button>
+      </div>
+      {undo && (
+        <div className="mk-undo">Removed <b>{undo.sym}</b><button onClick={restore}>Undo</button></div>
+      )}
+      <div className="mk-whead">
+        <span>Symbol</span><span style={{textAlign:'right'}}>Last</span>
+        {edit ? <span/> : <><span style={{textAlign:'right'}}>Chg</span><span/></>}
+      </div>
+      {watch.length===0 && <div className="mk-empty">Your watchlist is empty — add a symbol above.</div>}
+      {watch.map((s,i)=>row(s,true,i))}
+      {held.length>0 && <div className="mk-sec" style={{margin:'12px 8px 4px'}}>Holdings</div>}
+      {held.map((s,i)=>row(s,false,i))}
+      <MkDetails symbol={symbol} q={quoteOf(symbol)} meta={meta} position={positions?.[symbol]} livePrice={livePrice}/>
+      <div className="mk-note">Quotes refresh every minute while this page is open.</div>
+    </div>
+  );
+}
+
+function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, onQuotes, toast, positions}){
   const m=markets, lay=m.layout;
   const symbol=lay.symbol;
   const iv=MK_INTERVALS.find(x=>x.id===lay.interval)||MK_INTERVALS[6];
@@ -6314,7 +6531,6 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
   const[side,setSide]=useState('watch');
   const[quotes,setQuotes]=useState({});
   const quotesRef=useRef({});
-  const[newWatch,setNewWatch]=useState('');
   const[alertCond,setAlertCond]=useState('above');
   const[alertPrice,setAlertPrice]=useState('');
   const[alertNote,setAlertNote]=useState('');
@@ -6507,19 +6723,6 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
   const watch=m.watchlist||[];
   const heldOnly=holdingSymbols.filter(s=>!watch.includes(s));
 
-  const qRow=(s,removable)=>{
-    const qq=quotes[s]||prices?.[s];
-    const up=(qq?.pct||0)>=0;
-    return(
-      <div key={s} className={`mk-wrow${s===symbol?' on':''}`} onClick={()=>pickSymbol(s)}>
-        <b className="mk-wsym">{s}</b>
-        <span className="mk-wpx">{qq?.price!=null?mkFmt(qq.price,mkDigits(qq.price)):'—'}</span>
-        <span className="mk-wpct" style={{color:qq?.pct==null?'var(--dim)':(up?MK_UP:MK_DN)}}>{qq?.pct==null?'':(up?'+':'')+qq.pct.toFixed(2)+'%'}</span>
-        {removable && <button className="mk-x" title="Remove" onClick={e=>{ e.stopPropagation(); onUpdate(mm=>({...mm, watchlist:(mm.watchlist||[]).filter(x=>x!==s)})); }}>✕</button>}
-      </div>
-    );
-  };
-
   return(
     <div className={`mk${full?' mk-full':''}`}>
       <div className="mk-top">
@@ -6585,17 +6788,9 @@ function MarketsPage({markets, onUpdate, prices, holdingSymbols, holdingAlerts, 
           </div>
           <div className="mk-sidebody">
             {curSide==='watch' && (
-              <>
-                <form className="mk-add" onSubmit={e=>{ e.preventDefault(); const s=newWatch.trim().toUpperCase(); if(s && !watch.includes(s)) onUpdate(mm=>({...mm, watchlist:[...(mm.watchlist||[]), s]})); setNewWatch(''); }}>
-                  <input value={newWatch} onChange={e=>setNewWatch(e.target.value)} placeholder="Add symbol (e.g. TSLA, ETH-USD, ^GSPC)" autoCapitalize="characters"/>
-                  <button className="btn btn-primary btn-sm" type="submit">＋</button>
-                </form>
-                {watch.length===0 && <div className="mk-empty">Your watchlist is empty.</div>}
-                {watch.map(s=>qRow(s,true))}
-                {heldOnly.length>0 && <div className="mk-sec" style={{margin:'12px 0 4px'}}>Holdings</div>}
-                {heldOnly.map(s=>qRow(s,false))}
-                <div className="mk-note">Quotes refresh every minute while this page is open.</div>
-              </>
+              <MkWatchlist watch={watch} held={heldOnly} quotes={quotes} prices={prices} symbol={symbol}
+                onPick={pickSymbol} onUpdate={onUpdate} toast={toast} positions={positions}
+                meta={res?.meta} livePrice={iv.intraday?lastBar?.close:undefined}/>
             )}
             {curSide==='alerts' && (
               <>
@@ -7057,6 +7252,18 @@ function App(){
     updMarkets(m=>({...m, layout:{...m.layout, symbol:sym}}));
     setTab('markets');
   },[updMarkets]);
+  // Aggregate position per symbol across all portfolios (Markets details panel)
+  const positions=useMemo(()=>{
+    const out={};
+    for(const p of data.portfolios) for(const h of (p.holdings||[])){
+      const c=computeHolding(h, prices[h.symbol]);
+      if(!(c.shares>0)) continue;
+      const o=out[h.symbol]||(out[h.symbol]={shares:0,cost:0});
+      o.shares+=c.shares; o.cost+=c.cost;
+    }
+    for(const k in out) out[k].avgCost=out[k].cost/out[k].shares;
+    return out;
+  },[data.portfolios, prices]);
   // Holding-level alerts across all portfolios, drawn read-only on the chart
   const holdingAlertList=useMemo(()=>{
     const out=[];
@@ -7175,7 +7382,7 @@ function App(){
         {tab==='dashboard'&&<Dashboard portfolio={activePortfolio}prices={prices}loading={loading}onRefresh={refreshForce}history={history[activePortfolio?.id]||[]}/>}
         {tab==='holdings'&&<HoldingsPage portfolio={activePortfolio}prices={prices}loading={loading}onAdd={addHolding}onImportBulk={importHoldings}onAddTrade={addTrade}onAddDividend={addDividend}onDeleteTrade={deleteTrade}onDeleteDividend={deleteDividend}onDeleteHolding={deleteHolding}onRefresh={refreshForce}onSetPhoto={addPhoto}onSetTags={setHoldingTags}onSetTarget={setHoldingTarget}onUpdateHolding={updateHolding}onOpenMarkets={openInMarkets}/>}
         {tab==='charts'&&<ChartsPage portfolio={activePortfolio}prices={prices}history={history[activePortfolio?.id]||[]}/>}
-        {tab==='markets'&&<MarketsPage markets={markets} onUpdate={updMarkets} prices={prices} holdingSymbols={portfolioSymbols} holdingAlerts={holdingAlertList} onQuotes={evaluateMarketAlerts} toast={toast}/>}
+        {tab==='markets'&&<MarketsPage markets={markets} onUpdate={updMarkets} prices={prices} holdingSymbols={portfolioSymbols} holdingAlerts={holdingAlertList} onQuotes={evaluateMarketAlerts} toast={toast} positions={positions}/>}
         {tab==='news'&&<NewsPage portfolio={activePortfolio}/>}
         {tab==='settings'&&<SettingsPage data={data}onRenamePortfolio={renamePortfolio}onDeletePortfolio={deletePortfolio}onAddPortfolio={addPortfolio}onClearAll={()=>{setData(defaultData());setPrices({});saveData(defaultData());toast('All data cleared');}} onSetCurrency={ccy=>{upd(d=>({...d,displayCurrency:ccy}));toast(`Display currency: ${ccy}`,'ok');}} user={user} syncing={syncing}/>}
       </main>
